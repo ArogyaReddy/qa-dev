@@ -1,0 +1,899 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>QA → Dev Field Manual — Your Plan, Prompts & Pair Programming Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:        #0b0d0f;
+  --surface:   #111418;
+  --surface2:  #181c22;
+  --border:    #1f2530;
+  --border2:   #2a3040;
+  --text:      #c8d0dc;
+  --text-dim:  #6b7585;
+  --text-xdim: #3d4555;
+  --head:      #edf0f5;
+  --accent:    #4af0a0;
+  --accent2:   #f0a04a;
+  --accent3:   #4a9ef0;
+  --red:       #f05a4a;
+  --mono:      'IBM Plex Mono', monospace;
+  --display:   'Syne', sans-serif;
+  --serif:     'Lora', serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--mono);
+  font-size: 14px;
+  line-height: 1.8;
+  min-height: 100vh;
+}
+
+body::before {
+  content: '';
+  position: fixed; inset: 0;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+  pointer-events: none; z-index: 0; opacity: .4;
+}
+
+.page { position: relative; z-index: 1; }
+.container { max-width: 900px; margin: 0 auto; padding: 0 32px; }
+
+/* ── MASTHEAD ── */
+.masthead {
+  border-bottom: 1px solid var(--border);
+  padding: 80px 0 60px;
+  position: relative;
+  overflow: hidden;
+}
+.masthead::after {
+  content: '';
+  position: absolute; top: -120px; right: -80px;
+  width: 500px; height: 500px;
+  background: radial-gradient(circle, rgba(74,240,160,0.06) 0%, transparent 70%);
+  pointer-events: none;
+}
+.m-label {
+  font-family: var(--display);
+  font-size: 10px; letter-spacing: .3em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 24px;
+  display: flex; align-items: center; gap: 12px;
+}
+.m-label::before { content: ''; display: block; width: 32px; height: 1px; background: var(--accent); }
+h1 {
+  font-family: var(--display);
+  font-size: clamp(3rem, 7vw, 5rem);
+  font-weight: 800; line-height: .95;
+  color: var(--head); letter-spacing: -.03em; margin-bottom: 8px;
+}
+h1 .dim-word { color: var(--text-xdim); }
+.masthead-sub {
+  margin-top: 28px;
+  display: grid; grid-template-columns: 1fr auto;
+  align-items: end; gap: 24px;
+  border-top: 1px solid var(--border); padding-top: 24px;
+}
+.masthead-desc {
+  font-family: var(--serif); font-style: italic;
+  font-size: 16px; color: var(--text-dim); line-height: 1.6; max-width: 520px;
+}
+.masthead-meta {
+  text-align: right; font-size: 10px; color: var(--text-xdim);
+  letter-spacing: .1em; text-transform: uppercase; line-height: 1.9;
+}
+
+/* ── TOC ── */
+.toc {
+  border: 1px solid var(--border); background: var(--surface);
+  padding: 32px; margin: 48px 0;
+  display: grid; grid-template-columns: 1fr 1fr; gap: 4px 40px;
+}
+.toc-title {
+  font-family: var(--display); font-size: 10px; letter-spacing: .25em;
+  text-transform: uppercase; color: var(--text-xdim);
+  margin-bottom: 20px; grid-column: 1 / -1;
+}
+.toc-item {
+  display: flex; align-items: baseline; gap: 8px;
+  color: var(--text-dim); font-size: 12px; text-decoration: none;
+  padding: 5px 0; border-bottom: 1px solid transparent;
+  transition: color .2s, border-color .2s;
+}
+.toc-item:hover { color: var(--accent); border-color: var(--border); }
+.toc-num { color: var(--accent); font-size: 10px; min-width: 22px; }
+
+/* ── CHAPTER ── */
+.chapter { padding: 72px 0; border-bottom: 1px solid var(--border); }
+.chapter:last-of-type { border-bottom: none; }
+.ch-header { display: flex; align-items: flex-start; gap: 24px; margin-bottom: 40px; }
+.ch-num {
+  font-family: var(--display); font-size: 10px; letter-spacing: .2em;
+  text-transform: uppercase; color: var(--accent); min-width: 40px; padding-top: 6px;
+}
+.ch-titles h2 {
+  font-family: var(--display); font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+  font-weight: 700; color: var(--head); line-height: 1.1; letter-spacing: -.02em;
+}
+.ch-titles .ch-tagline {
+  font-family: var(--serif); font-style: italic;
+  font-size: 14px; color: var(--text-xdim); margin-top: 6px;
+}
+
+/* ── PROSE ── */
+.prose { font-size: 13.5px; color: var(--text); line-height: 1.9; }
+.prose p { margin-bottom: 18px; }
+.prose p:last-child { margin-bottom: 0; }
+.prose strong { color: var(--head); font-weight: 500; }
+.prose em { font-family: var(--serif); font-style: italic; color: var(--text-dim); }
+
+/* ── CALLOUTS ── */
+.callout {
+  border-left: 2px solid var(--accent);
+  background: rgba(74,240,160,.04);
+  padding: 20px 24px; margin: 28px 0;
+  font-family: var(--serif); font-style: italic;
+  font-size: 15px; color: var(--head); line-height: 1.65;
+}
+.callout-warn { border-color: var(--accent2); background: rgba(240,160,74,.04); }
+.callout-danger { border-color: var(--red); background: rgba(240,90,74,.04); }
+.callout-tag {
+  display: block; font-family: var(--mono); font-style: normal;
+  font-size: 9px; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--accent); margin-bottom: 10px; font-weight: 500;
+}
+.callout-warn .callout-tag { color: var(--accent2); }
+.callout-danger .callout-tag { color: var(--red); }
+
+/* ── RULE TABLE ── */
+.rule-table { margin: 28px 0; }
+.rule-row {
+  display: grid; grid-template-columns: 200px 1fr;
+  gap: 20px; padding: 16px 0; border-top: 1px solid var(--border); align-items: start;
+}
+.rule-row:last-child { border-bottom: 1px solid var(--border); }
+.rule-key {
+  font-size: 10px; letter-spacing: .15em; text-transform: uppercase;
+  color: var(--accent); padding-top: 2px; font-weight: 500;
+}
+.rule-val { font-size: 13px; color: var(--text); line-height: 1.75; }
+.rule-val strong { color: var(--head); font-weight: 500; }
+
+/* ── PHASE BLOCKS (90-day plan) ── */
+.phase-block {
+  border: 1px solid var(--border);
+  background: var(--surface);
+  margin: 20px 0;
+  overflow: hidden;
+}
+.phase-header {
+  display: flex; align-items: center; gap: 16px;
+  padding: 18px 24px; border-bottom: 1px solid var(--border);
+}
+.phase-tag {
+  font-family: var(--display); font-size: 9px; letter-spacing: .2em;
+  text-transform: uppercase; padding: 4px 12px; font-weight: 600;
+}
+.phase-tag.p1 { background: rgba(74,240,160,.1); color: var(--accent); }
+.phase-tag.p2 { background: rgba(74,158,240,.1); color: var(--accent3); }
+.phase-tag.p3 { background: rgba(240,160,74,.1); color: var(--accent2); }
+.phase-title { font-family: var(--display); font-size: 1rem; font-weight: 700; color: var(--head); }
+.phase-period { margin-left: auto; font-size: 11px; color: var(--text-xdim); letter-spacing: .1em; }
+.phase-body { padding: 24px; }
+.phase-week { margin-bottom: 20px; }
+.phase-week:last-child { margin-bottom: 0; }
+.week-label {
+  font-size: 9px; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--text-xdim); margin-bottom: 8px; display: block;
+}
+.week-items { display: flex; flex-wrap: wrap; gap: 8px; }
+.week-item {
+  font-size: 11.5px; color: var(--text-dim); background: var(--bg);
+  border: 1px solid var(--border); padding: 5px 12px;
+}
+
+/* ── PROMPT CARDS ── */
+.prompt-card {
+  background: var(--surface); border: 1px solid var(--border);
+  margin: 20px 0; overflow: hidden;
+}
+.prompt-header {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 20px; border-bottom: 1px solid var(--border);
+  background: var(--surface2);
+}
+.prompt-label {
+  font-size: 9px; letter-spacing: .2em; text-transform: uppercase;
+  font-weight: 600; padding: 3px 10px;
+}
+.prompt-label.understand { background: rgba(74,158,240,.12); color: var(--accent3); }
+.prompt-label.debug      { background: rgba(240,90,74,.12);  color: var(--red); }
+.prompt-label.write      { background: rgba(74,240,160,.12); color: var(--accent); }
+.prompt-label.review     { background: rgba(240,160,74,.12); color: var(--accent2); }
+.prompt-label.learn      { background: rgba(167,139,250,.12);color: #a78bfa; }
+.prompt-title { font-family: var(--display); font-size: 13px; font-weight: 700; color: var(--head); }
+.prompt-body { padding: 20px; }
+.prompt-when { font-size: 11px; color: var(--text-xdim); margin-bottom: 14px; font-style: italic; font-family: var(--serif); }
+.prompt-text {
+  background: var(--bg); border: 1px solid var(--border);
+  border-left: 2px solid var(--accent3);
+  padding: 16px 18px; font-size: 12.5px; color: var(--text);
+  line-height: 1.8; white-space: pre-wrap; font-family: var(--mono);
+  position: relative;
+}
+.prompt-text .fill { color: var(--accent2); font-style: italic; }
+
+/* ── CODE BLOCK ── */
+.code {
+  background: var(--surface); border: 1px solid var(--border);
+  border-top: 2px solid var(--accent); padding: 24px; margin: 24px 0;
+  overflow-x: auto; position: relative;
+}
+.code-label {
+  position: absolute; top: -1px; right: 16px;
+  background: var(--accent); color: var(--bg);
+  font-size: 9px; font-weight: 500; letter-spacing: .15em;
+  text-transform: uppercase; padding: 2px 8px;
+}
+.code pre { font-size: 12.5px; line-height: 1.7; color: var(--text); white-space: pre; }
+.code .c    { color: var(--text-xdim); }
+.code .kw   { color: var(--accent3);  }
+.code .str  { color: var(--accent2);  }
+.code .fn   { color: var(--accent);   }
+
+/* ── CARD GRID ── */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 2px; margin: 28px 0; }
+.card {
+  background: var(--surface); border: 1px solid var(--border);
+  padding: 22px; position: relative; transition: border-color .2s;
+}
+.card:hover { border-color: var(--border2); }
+.card::before {
+  content: attr(data-num); position: absolute; top: 16px; right: 16px;
+  font-size: 28px; font-family: var(--display); font-weight: 800;
+  color: var(--text-xdim); line-height: 1;
+}
+.card h4 {
+  font-family: var(--display); font-size: 12px; letter-spacing: .12em;
+  text-transform: uppercase; color: var(--head); margin-bottom: 10px;
+}
+.card p { font-size: 12px; color: var(--text-dim); line-height: 1.7; }
+
+/* ── CHECKLIST ── */
+.checklist { margin: 20px 0; }
+.check-item {
+  display: flex; align-items: flex-start; gap: 14px;
+  padding: 10px 0; border-bottom: 1px solid var(--border);
+  font-size: 13px; color: var(--text); line-height: 1.6;
+}
+.check-item:first-child { border-top: 1px solid var(--border); }
+.check-icon { color: var(--accent); min-width: 14px; margin-top: 2px; }
+.check-icon.warn   { color: var(--accent2); }
+.check-icon.danger { color: var(--red); }
+
+/* ── DIVIDER ── */
+.divider {
+  display: flex; align-items: center; gap: 16px; margin: 40px 0;
+  color: var(--text-xdim); font-size: 10px; letter-spacing: .2em; text-transform: uppercase;
+}
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+/* ── FOOTER ── */
+footer {
+  border-top: 1px solid var(--border); padding: 48px 0;
+  display: grid; grid-template-columns: 1fr auto;
+  align-items: center; gap: 24px;
+}
+.footer-brand { font-family: var(--display); font-size: 18px; font-weight: 700; color: var(--text-xdim); }
+.footer-brand span { color: var(--accent); }
+.footer-meta {
+  font-size: 10px; color: var(--text-xdim); letter-spacing: .1em;
+  text-transform: uppercase; text-align: right; line-height: 1.9;
+}
+
+@media (max-width: 640px) {
+  .rule-row { grid-template-columns: 1fr; gap: 4px; }
+  .masthead-sub { grid-template-columns: 1fr; }
+  .masthead-meta { text-align: left; }
+  .toc { grid-template-columns: 1fr; }
+  footer { grid-template-columns: 1fr; }
+  .footer-meta { text-align: left; }
+  .phase-period { display: none; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="container">
+
+<!-- MASTHEAD -->
+<div class="masthead">
+  <div class="m-label">Personal Field Manual · QA Engineer → Developer</div>
+  <h1>Your QA<br/><span class="dim-word">→ Dev</span><br/>Playbook</h1>
+  <div class="masthead-sub">
+    <div class="masthead-desc">A concrete 90-day plan, a working pair-programming prompt library, and the mental models you need — built specifically for someone who already knows how systems break.</div>
+    <div class="masthead-meta">
+      Edition 1.0<br/>
+      For: Arogya Reddy<br/>
+      April 2026
+    </div>
+  </div>
+</div>
+
+<!-- TOC -->
+<div class="toc">
+  <div class="toc-title">Contents</div>
+  <a class="toc-item" href="#ch1"><span class="toc-num">01</span> Your Real Starting Point</a>
+  <a class="toc-item" href="#ch2"><span class="toc-num">02</span> The 90-Day Plan</a>
+  <a class="toc-item" href="#ch3"><span class="toc-num">03</span> How to Read Any Codebase</a>
+  <a class="toc-item" href="#ch4"><span class="toc-num">04</span> Pair Programming Prompts</a>
+  <a class="toc-item" href="#ch5"><span class="toc-num">05</span> Your Daily Workflow with AI</a>
+  <a class="toc-item" href="#ch6"><span class="toc-num">06</span> The QA Advantage in Dev</a>
+  <a class="toc-item" href="#ch7"><span class="toc-num">07</span> Rules That Never Change</a>
+</div>
+
+<!-- CH 1: YOUR REAL STARTING POINT -->
+<div class="chapter" id="ch1">
+  <div class="ch-header">
+    <div class="ch-num">01</div>
+    <div class="ch-titles">
+      <h2>Your Real Starting Point</h2>
+      <div class="ch-tagline">You are not at zero. You just don't know what you already have.</div>
+    </div>
+  </div>
+
+  <div class="prose">
+    <p>Every developer you're intimidated by had one thing you don't: <strong>years of making mistakes and not knowing why</strong>. You're skipping straight to the part where you know what good looks like. That's worth more than people admit.</p>
+    <p>Here's what you actually bring to development that most junior devs need years to earn:</p>
+  </div>
+
+  <div class="card-grid">
+    <div class="card" data-num="01">
+      <h4>Systems Thinking</h4>
+      <p>You already model how data flows, where things fail, and what edge cases break a feature. Developers call this "debugging instinct." You have it by default.</p>
+    </div>
+    <div class="card" data-num="02">
+      <h4>Requirements Literacy</h4>
+      <p>You read specs looking for gaps, contradictions, and missing cases. That's exactly how a senior developer reads a ticket before writing code.</p>
+    </div>
+    <div class="card" data-num="03">
+      <h4>Failure Vocabulary</h4>
+      <p>You know what broken looks like — timeouts, race conditions, bad state, missing validations. You'll recognize these in code before you can write it.</p>
+    </div>
+    <div class="card" data-num="04">
+      <h4>Evidence Over Assumption</h4>
+      <p>QA people never trust "it worked on my machine." That discipline is rare in development and will make your code unusually reliable.</p>
+    </div>
+  </div>
+
+  <div class="callout">
+    <span class="callout-tag">Core Reframe</span>
+    You don't need to become a full-stack developer. You need to become effective enough to contribute, grow, and earn credibility in dev contexts. That is a much smaller mountain — and you're already halfway up it.
+  </div>
+
+  <div class="prose">
+    <p>What you're missing is <strong>vocabulary and mechanics</strong>. Not intelligence. Not instinct. Vocabulary. And vocabulary is something you can build one word at a time, starting today.</p>
+  </div>
+</div>
+
+<!-- CH 2: 90-DAY PLAN -->
+<div class="chapter" id="ch2">
+  <div class="ch-header">
+    <div class="ch-num">02</div>
+    <div class="ch-titles">
+      <h2>The 90-Day Plan</h2>
+      <div class="ch-tagline">Three phases. Each one builds the platform the next one stands on.</div>
+    </div>
+  </div>
+
+  <div class="prose">
+    <p>Don't try to learn everything. Learn the minimum that makes you effective in your <em>actual project</em> right now. That minimum is smaller than you think — and specific to your context, not abstract programming in general.</p>
+  </div>
+
+  <!-- Phase 1 -->
+  <div class="phase-block">
+    <div class="phase-header">
+      <span class="phase-tag p1">Phase 1</span>
+      <span class="phase-title">Orient — Learn to Read Before You Write</span>
+      <span class="phase-period">Days 1 – 30</span>
+    </div>
+    <div class="phase-body">
+      <div class="phase-week">
+        <span class="week-label">Goal</span>
+        <div class="rule-table" style="margin:0">
+          <div class="rule-row">
+            <div class="rule-key">Focus</div>
+            <div class="rule-val">Understand the system you're actually in. Do not study abstract concepts. Use your real project as the textbook.</div>
+          </div>
+          <div class="rule-row">
+            <div class="rule-key">Week 1–2</div>
+            <div class="rule-val"><strong>Map the data first.</strong> Find the database tables or main data objects. Draw (or describe) what they contain and how they relate. Ask Claude to explain anything you paste.</div>
+          </div>
+          <div class="rule-row">
+            <div class="rule-key">Week 3–4</div>
+            <div class="rule-val"><strong>Follow one feature end to end.</strong> Pick the simplest feature in your system. Trace it from UI click → API call → backend logic → database → response. Don't skip layers.</div>
+          </div>
+          <div class="rule-row">
+            <div class="rule-key">Daily habit</div>
+            <div class="rule-val">Paste one confusing code block to Claude every day. Ask: "explain this in plain English." Write one sentence summary in your own words.</div>
+          </div>
+          <div class="rule-row">
+            <div class="rule-key">Win condition</div>
+            <div class="rule-val">By day 30, you can describe your system's main flow to a non-technical person without looking at documentation.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 2 -->
+  <div class="phase-block">
+    <div class="phase-header">
+      <span class="phase-tag p2">Phase 2</span>
+      <span class="phase-title">Participate — Small Changes, Real Code</span>
+      <span class="phase-period">Days 31 – 60</span>
+    </div>
+    <div class="phase-body">
+      <div class="rule-table" style="margin:0">
+        <div class="rule-row">
+          <div class="rule-key">Focus</div>
+          <div class="rule-val">Make real, small, working changes to the codebase. No new features. Bug fixes, small enhancements, test additions.</div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-key">Week 5–6</div>
+          <div class="rule-val"><strong>Fix one bug per week.</strong> Use Claude to help you understand it, write the fix, and write a test that proves it's fixed. Review every line together.</div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-key">Week 7–8</div>
+          <div class="rule-val"><strong>Add one test per existing feature.</strong> Your QA instincts are perfect here — write tests for the cases you know break things. This is immediately valuable to the team.</div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-key">Daily habit</div>
+          <div class="rule-val">Before asking Claude to write anything: write what you want in plain English first. Then ask Claude. Then compare and understand the difference.</div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-key">Win condition</div>
+          <div class="rule-val">By day 60, you've merged at least 4 small PRs. The code is yours, even if Claude helped write it.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Phase 3 -->
+  <div class="phase-block">
+    <div class="phase-header">
+      <span class="phase-tag p3">Phase 3</span>
+      <span class="phase-title">Contribute — Build Features with Confidence</span>
+      <span class="phase-period">Days 61 – 90</span>
+    </div>
+    <div class="phase-body">
+      <div class="rule-table" style="margin:0">
+        <div class="rule-row">
+          <div class="rule-key">Focus</div>
+          <div class="rule-val">Take on small features end-to-end. You plan, design, build, test, and ship. Claude is your pair — not your ghostwriter.</div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-key">Week 9–10</div>
+          <div class="rule-val"><strong>Design before coding.</strong> Write a plain-English spec for the feature. Ask Claude to review it for gaps. Then build it layer by layer.</div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-key">Week 11–12</div>
+          <div class="rule-val"><strong>Own the review.</strong> When your code is reviewed, understand every comment. Ask Claude to explain anything you don't follow before responding to reviewers.</div>
+        </div>
+        <div class="rule-row">
+          <div class="rule-key">Win condition</div>
+          <div class="rule-val">By day 90, you've shipped one complete feature. You can explain every decision in it. You are a developer.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="callout callout-warn">
+    <span class="callout-tag">Warning</span>
+    Do not build side projects to "practice programming." Use your real project. Real problems in a real codebase teach you ten times faster than toy projects. The frustration is the curriculum.
+  </div>
+</div>
+
+<!-- CH 3: HOW TO READ A CODEBASE -->
+<div class="chapter" id="ch3">
+  <div class="ch-header">
+    <div class="ch-num">03</div>
+    <div class="ch-titles">
+      <h2>How to Read Any Codebase</h2>
+      <div class="ch-tagline">Start with the data. Everything else is just instructions about what to do with it.</div>
+    </div>
+  </div>
+
+  <div class="prose">
+    <p>The reason codebases feel overwhelming is that you're trying to understand them all at once, from the top. That's not how it works. You enter through a specific door — a feature, a bug, a data table — and you trace outward from there.</p>
+    <p>Follow this order every time you encounter an unfamiliar system:</p>
+  </div>
+
+  <div class="rule-table">
+    <div class="rule-row">
+      <div class="rule-key">Step 1 · Data First</div>
+      <div class="rule-val">Find the main database tables or data models. Ask: <strong>what is stored? What shape is it in?</strong> Draw a rough list. This is your map. Everything else in the codebase is instructions about how to create, read, update, or delete this data.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">Step 2 · Entry Points</div>
+      <div class="rule-val">Find where requests come in. In a web app, this is the routes or controllers. In a desktop app, it's the event handlers. These are the "doors" — pick one and walk through it.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">Step 3 · One Function at a Time</div>
+      <div class="rule-val">Don't read code line by line. Read a function like a test case: <strong>what goes in, what comes out, what conditions change the behavior.</strong> Understand one function completely before moving to the next.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">Step 4 · Trace One Feature</div>
+      <div class="rule-val">Pick the single simplest thing the system does. Follow it from the user action to the database and back. Ignore everything else. Do this for five features and you'll understand 80% of the system's patterns.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">Step 5 · Ask Your QA Questions</div>
+      <div class="rule-val">Look at every function and ask: <em>what happens if this input is null? What happens if this database call fails? What happens if two users do this at the same time?</em> You'll find bugs immediately. This earns you credibility on day one.</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <span class="callout-tag">The Shortcut</span>
+    Paste any file or function to Claude and ask: "What is the purpose of this? What data goes in, what comes out, and what are the main ways it can fail?" You'll get a map of that code in 30 seconds. Do this for every piece you don't understand.
+  </div>
+</div>
+
+<!-- CH 4: PAIR PROGRAMMING PROMPTS -->
+<div class="chapter" id="ch4">
+  <div class="ch-header">
+    <div class="ch-num">04</div>
+    <div class="ch-titles">
+      <h2>Pair Programming Prompts</h2>
+      <div class="ch-tagline">Copy these. Use them exactly. They are engineered for your specific situation.</div>
+    </div>
+  </div>
+
+  <div class="prose">
+    <p>These are not generic prompts. Each one is designed for <strong>a QA professional doing development work</strong> with real code, real bugs, real features. Fill in the <span style="color:var(--accent2);font-style:italic">[bracketed parts]</span> with your actual context before sending.</p>
+  </div>
+
+  <div class="divider">Understanding Code</div>
+
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-label understand">Understand</span>
+      <span class="prompt-title">Explain This Code to Me</span>
+    </div>
+    <div class="prompt-body">
+      <div class="prompt-when">Use when: you're looking at code you don't understand at all.</div>
+      <div class="prompt-text">I'm a QA engineer transitioning to development. I'm looking at this code and I don't understand what it does.
+
+Please explain it to me in plain English:
+1. What is the PURPOSE of this code? What job does it do?
+2. What DATA goes in? What DATA comes out?
+3. What are the conditions that change the behavior?
+4. What could go WRONG? What inputs or states would cause it to fail?
+5. Are there any patterns here I should recognize and remember?
+
+<span class="fill">[paste the code here]</span>
+
+After explaining it, tell me: what is the ONE most important thing to understand about this code?</div>
+    </div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-label understand">Understand</span>
+      <span class="prompt-title">Map This System / Feature</span>
+    </div>
+    <div class="prompt-body">
+      <div class="prompt-when">Use when: you need to understand how a whole feature or module fits together.</div>
+      <div class="prompt-text">I need to understand how <span class="fill">[feature/module name]</span> works in my system.
+
+Here are the relevant files / code I can see:
+<span class="fill">[paste the code or file names]</span>
+
+Please help me understand:
+1. What is this feature's job in plain English?
+2. What triggers it? (user action? scheduled job? API call?)
+3. What does it read from the database? What does it write?
+4. What other parts of the system does it depend on?
+5. Draw me a simple step-by-step flow: what happens first, second, third...
+
+I don't need deep technical detail yet. I need the map before the directions.</div>
+    </div>
+  </div>
+
+  <div class="divider">Writing Code</div>
+
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-label write">Write</span>
+      <span class="prompt-title">Write This Code With Me</span>
+    </div>
+    <div class="prompt-body">
+      <div class="prompt-when">Use when: you need to write something new and don't know where to start.</div>
+      <div class="prompt-text">I need to write code that does the following:
+
+WHAT IT SHOULD DO (in plain English):
+<span class="fill">[describe the behavior you want — inputs, outputs, rules]</span>
+
+CONTEXT (what already exists around it):
+<span class="fill">[paste the existing code or file it will sit in]</span>
+
+LANGUAGE / FRAMEWORK:
+<span class="fill">[e.g. Python, JavaScript/Node, C#, etc.]</span>
+
+Please:
+1. Write the code
+2. Add a comment on every line or block explaining what it does
+3. Show me at least 2 test cases: one happy path, one failure case
+4. Tell me: what is the MOST LIKELY way this code will fail in production?
+
+I want to understand it, not just copy it — so explain each section as you go.</div>
+    </div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-label write">Write</span>
+      <span class="prompt-title">Add a Feature to Existing Code</span>
+    </div>
+    <div class="prompt-body">
+      <div class="prompt-when">Use when: you need to extend something that already exists.</div>
+      <div class="prompt-text">I need to add a new feature to existing code. I'm new to development, so please be very explicit.
+
+EXISTING CODE:
+<span class="fill">[paste the current code]</span>
+
+WHAT I NEED TO ADD:
+<span class="fill">[describe the new behavior in plain English]</span>
+
+Please:
+1. First tell me WHERE in the existing code the change should go and WHY
+2. Show me the modified code with the new parts clearly marked with comments like: // NEW: added because [reason]
+3. Show me what NOT to touch and why
+4. Tell me how to test that the new feature works AND that the old behavior still works
+
+Don't rewrite everything. Change the minimum amount of code needed.</div>
+    </div>
+  </div>
+
+  <div class="divider">Debugging</div>
+
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-label debug">Debug</span>
+      <span class="prompt-title">Help Me Fix This Error</span>
+    </div>
+    <div class="prompt-body">
+      <div class="prompt-when">Use when: something is broken and you don't know why.</div>
+      <div class="prompt-text">I have a bug. I'm going to give you everything I know.
+
+THE ERROR MESSAGE (copy/paste exactly):
+<span class="fill">[paste the full error — don't summarize it]</span>
+
+THE CODE THAT CAUSED IT:
+<span class="fill">[paste the relevant code]</span>
+
+WHAT I EXPECTED TO HAPPEN:
+<span class="fill">[describe what you thought would happen]</span>
+
+WHAT ACTUALLY HAPPENED:
+<span class="fill">[describe what happened instead]</span>
+
+WHAT I ALREADY TRIED:
+<span class="fill">[list anything you already attempted]</span>
+
+Please:
+1. Tell me in plain English what the error MEANS — not just the fix
+2. Tell me WHERE in the code the problem actually is (not just where the error showed up)
+3. Give me the fix
+4. Tell me how to verify the fix worked
+5. Tell me: could this same mistake exist anywhere else in the codebase?</div>
+    </div>
+  </div>
+
+  <div class="divider">Code Review & Quality</div>
+
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-label review">Review</span>
+      <span class="prompt-title">Review My Code Before I Submit It</span>
+    </div>
+    <div class="prompt-body">
+      <div class="prompt-when">Use when: you've written something and want to check it before a PR or before running it.</div>
+      <div class="prompt-text">I wrote this code and I need you to review it like a senior developer would.
+
+MY CODE:
+<span class="fill">[paste your code]</span>
+
+WHAT IT'S SUPPOSED TO DO:
+<span class="fill">[describe the intent]</span>
+
+Please review for:
+1. CORRECTNESS — does it actually do what I think it does?
+2. EDGE CASES — what inputs or states would break this?
+3. SECURITY — is there anything dangerous here? (SQL injection, unvalidated input, exposed data)
+4. QUALITY — is there anything confusing, redundant, or fragile?
+5. MISSING TESTS — what test cases should I write?
+
+Be direct. If something is wrong, tell me what it is and why. Don't soften it.</div>
+    </div>
+  </div>
+
+  <div class="divider">Learning</div>
+
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-label learn">Learn</span>
+      <span class="prompt-title">Explain This Concept Using My QA Background</span>
+    </div>
+    <div class="prompt-body">
+      <div class="prompt-when">Use when: you encounter a concept (REST, ORM, async, middleware, etc.) you don't understand.</div>
+      <div class="prompt-text">I'm a QA engineer learning to code. I keep seeing the term "<span class="fill">[concept]</span>" and I don't understand it.
+
+Please explain it to me:
+1. In one sentence — what does it DO?
+2. Using an analogy from testing or QA if possible
+3. Show me a tiny concrete example (5–10 lines of code max)
+4. Tell me: when do I NEED this vs. when can I ignore it?
+5. What is the most common mistake people make with it?
+
+Don't give me the Wikipedia definition. Give me the explanation you'd give a smart person on their first day.</div>
+    </div>
+  </div>
+</div>
+
+<!-- CH 5: DAILY WORKFLOW -->
+<div class="chapter" id="ch5">
+  <div class="ch-header">
+    <div class="ch-num">05</div>
+    <div class="ch-titles">
+      <h2>Your Daily Workflow with AI</h2>
+      <div class="ch-tagline">Structure turns confusion into progress. Use this every day without exception.</div>
+    </div>
+  </div>
+
+  <div class="rule-table">
+    <div class="rule-row">
+      <div class="rule-key">Morning (15 min)</div>
+      <div class="rule-val"><strong>Pick one thing to learn or fix today.</strong> Not "understand the system." One specific piece: one function, one bug, one concept. Write it down. That is your goal for the day.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">When Stuck (10 min rule)</div>
+      <div class="rule-val"><strong>If you've been stuck for 10 minutes, stop and bring it to Claude.</strong> Don't suffer in silence. Paste the code, paste the error, describe what you expected. You'll be unstuck in 2 minutes.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">Never Just Copy</div>
+      <div class="rule-val"><strong>Every time Claude writes code for you, read it line by line before using it.</strong> If any line is unclear, ask Claude to explain it. You are not allowed to use code you don't understand. This rule builds your skills faster than anything else.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">End of Day (5 min)</div>
+      <div class="rule-val"><strong>Write one sentence in a personal log: "Today I learned that ___."</strong> Just one sentence. After 30 days, this log is worth more than any course. It's proof of everything you've learned.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">Weekly (30 min)</div>
+      <div class="rule-val"><strong>Show Claude something you wrote this week and ask for an honest critique.</strong> Not "is this good?" Ask: "What are the three most important things I should improve about this code?" Then fix them.</div>
+    </div>
+  </div>
+
+  <div class="callout callout-danger">
+    <span class="callout-tag">Hard Rule</span>
+    Never ask Claude "how do I learn programming?" or "what should I study?" Those questions produce generic curricula that won't help you. Always ask about your specific project, your specific error, your specific code. Specific questions produce real learning.
+  </div>
+</div>
+
+<!-- CH 6: THE QA ADVANTAGE -->
+<div class="chapter" id="ch6">
+  <div class="ch-header">
+    <div class="ch-num">06</div>
+    <div class="ch-titles">
+      <h2>The QA Advantage in Dev</h2>
+      <div class="ch-tagline">The skills you built in QA are developer superpowers. Here's how to activate them.</div>
+    </div>
+  </div>
+
+  <div class="prose">
+    <p>Most developers are optimists. They code for the happy path and discover edge cases in production. You are trained to be a pessimist. That's your edge — but only if you actively apply it to code.</p>
+  </div>
+
+  <div class="rule-table">
+    <div class="rule-row">
+      <div class="rule-key">QA Skill: Test Case Design</div>
+      <div class="rule-val"><strong>Dev application: Write tests before you write code.</strong> Before implementing anything, write three test cases: what should happen normally, what should happen with bad input, what should happen when a dependency fails. This forces you to understand requirements clearly — exactly like designing a test plan.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">QA Skill: Defect Analysis</div>
+      <div class="rule-val"><strong>Dev application: Read error messages like bug reports.</strong> You know how to read a bug report precisely. An error message is the system filing a bug report on itself. Apply the same discipline: what is the exact symptom? When does it occur? What changed recently? Reproduce it first, then fix it.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">QA Skill: Requirements Review</div>
+      <div class="rule-val"><strong>Dev application: Challenge tickets before coding.</strong> Before you write a line, ask: What happens if the user does X? What if the data is missing? What if two things happen at once? Your team will call you thorough. You'll call it standard procedure.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">QA Skill: Regression Awareness</div>
+      <div class="rule-val"><strong>Dev application: Ask "what else does this touch?" before every change.</strong> Before modifying code, ask Claude: "What other parts of the system use this function/data/module?" Then verify those still work. Most developers skip this. You won't.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">QA Skill: Documentation</div>
+      <div class="rule-val"><strong>Dev application: Write comments that explain WHY, not what.</strong> QA people document everything. Developers document almost nothing. Your natural habit of writing things down will make your code unusually readable. The only rule: write <em>why</em> you made a decision, not what the code does (the code shows what it does).</div>
+    </div>
+  </div>
+</div>
+
+<!-- CH 7: RULES THAT NEVER CHANGE -->
+<div class="chapter" id="ch7">
+  <div class="ch-header">
+    <div class="ch-num">07</div>
+    <div class="ch-titles">
+      <h2>Rules That Never Change</h2>
+      <div class="ch-tagline">Ten commitments. Internalize them and the rest takes care of itself.</div>
+    </div>
+  </div>
+
+  <div class="checklist">
+    <div class="check-item">
+      <span class="check-icon">→</span>
+      <span><strong>Bring real problems.</strong> Never ask abstract questions. Always bring specific code, specific errors, specific requirements.</span>
+    </div>
+    <div class="check-item">
+      <span class="check-icon">→</span>
+      <span><strong>Read every line Claude writes before using it.</strong> Using code you don't understand is how mistakes compound. Understanding it is how you learn.</span>
+    </div>
+    <div class="check-item">
+      <span class="check-icon">→</span>
+      <span><strong>One thing per day.</strong> Not ten concepts. One. Understood completely. Done.</span>
+    </div>
+    <div class="check-item">
+      <span class="check-icon">→</span>
+      <span><strong>Write it in your own words.</strong> After every explanation, paraphrase it back. If you can't, you don't understand it yet.</span>
+    </div>
+    <div class="check-item">
+      <span class="check-icon check-icon warn">→</span>
+      <span><strong>Don't skip testing.</strong> You know this already. Every piece of code you write gets at least two test cases: happy path and failure path.</span>
+    </div>
+    <div class="check-item">
+      <span class="check-icon">→</span>
+      <span><strong>Small changes, committed often.</strong> Don't write 200 lines and then figure out what's wrong. Write 20, verify they work, then write 20 more.</span>
+    </div>
+    <div class="check-item">
+      <span class="check-icon">→</span>
+      <span><strong>Ask your team questions, not just Claude.</strong> AI explains mechanics. Senior developers explain context — why this architecture was chosen, what failed before, what matters here.</span>
+    </div>
+    <div class="check-item">
+      <span class="check-icon check-icon warn">→</span>
+      <span><strong>Keep the log.</strong> One sentence per day. "Today I learned that ___." This compounds. By month 3 it will surprise you.</span>
+    </div>
+    <div class="check-item">
+      <span class="check-icon check-icon danger">→</span>
+      <span><strong>Never ship code you can't explain.</strong> If someone asks you why a line is there and you don't know, that line is a liability. Know your code.</span>
+    </div>
+    <div class="check-item">
+      <span class="check-icon">→</span>
+      <span><strong>Be patient with yourself in month one.</strong> Confusion is not failure. It is the feeling of your brain building new structure. It stops if you keep going.</span>
+    </div>
+  </div>
+
+  <div class="callout">
+    <span class="callout-tag">Final Word</span>
+    You are not becoming a developer from scratch. You are translating 10 years of systems knowledge into a new language. The translation takes time. The knowledge is already there.
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">QA <span>→</span> Dev</div>
+  <div class="footer-meta">
+    Personal Field Manual · Edition 1.0<br/>
+    Built for Arogya Reddy · April 2026<br/>
+    Pair with Claude Code daily
+  </div>
+</footer>
+
+</div>
+</div>
+</body>
+</html>

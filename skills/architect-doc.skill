@@ -1,0 +1,198 @@
+---
+name: architect-doc
+description: >
+  Creates world-class technical and professional HTML documents with a dark, editorial, architect-grade aesthetic —
+  combining precision typography, structured design systems, and experienced professional voice. Use this skill
+  whenever the user asks to: document a technical topic, create a field manual, write a professional guide or reference,
+  produce a how-to document, summarize complex technical content into a polished deliverable, create a "101" beginner
+  or expert guide, write spec-driven documentation, create onboarding docs, produce a technical cheatsheet, write
+  anything described as needing to be "professional", "polished", "impressive", or "beautifully designed".
+  Also triggers for: "write this up properly", "make it look great", "turn this into a document", "document this for me",
+  "create a reference guide", "build a field manual", "summarize this professionally". Always prefer this skill over
+  plain markdown for any document where design, impact, and authority matter.
+---
+ 
+# Architect Document Skill
+ 
+Creates dark-aesthetic, editorial-grade HTML documents that read like they were designed by someone who has actually
+built the thing they are documenting. The output feels authoritative, precise, and visually distinctive — not generic.
+ 
+---
+ 
+## Philosophy
+ 
+Every document produced by this skill is built on three commitments:
+ 
+1. **Voice before decoration.** The writing sounds like a practitioner, not a summariser. Opinions are stated directly.
+   Passive hedging is cut. If something is important, it is stated as important. The reader should feel they are getting
+   the distilled judgment of an expert, not a neutral list of facts.
+ 
+2. **Design serves comprehension.** Every visual element — the dark background, the monospace body, the colour-coded
+   accents, the rule tables — exists to reduce cognitive load, not to impress. The design is invisible when it is
+   working correctly.
+ 
+3. **Structure reveals hierarchy.** Readers should immediately understand what is foundational vs. advanced, what is a
+   rule vs. a tip, what is a warning vs. a best practice. Visual hierarchy encodes content hierarchy.
+ 
+---
+ 
+## Step 1 — Understand the Brief
+ 
+Before writing any code, answer these questions from the user's request (or ask for them if missing):
+ 
+- **What is the domain?** (Claude Code, API design, SQL, onboarding, SDD, security, etc.)
+- **Who is the audience?** (Beginner, practitioner, architect, mixed)
+- **What is the primary purpose?** (Reference, tutorial, persuasion, onboarding, field manual)
+- **What content exists?** (Raw notes, structured outline, existing doc to rewrite, conversation transcript)
+- **What is the desired length?** (Quick-ref vs. comprehensive guide)
+ 
+Do not proceed to Step 2 until you have answered all five. If working from an existing conversation or document,
+extract the answers from context — only ask the user for what you genuinely cannot infer.
+ 
+---
+ 
+## Step 2 — Content Architecture
+ 
+Plan the document structure before writing HTML. Define:
+ 
+- **Number of chapters/sections** (aim for 6–12 for a comprehensive guide; 3–6 for a focused reference)
+- **Chapter titles and one-line taglines** (the tagline lives under the title in smaller italic text)
+- **Content type per section** (prose, rule-table, card-grid, code block, compare grid, checklist, callout)
+- **Callout types needed** (insight / warning / danger)
+ 
+Write this plan mentally or in a scratch comment block. A document with no plan produces sections that fight each other.
+ 
+Read `references/content-types.md` before deciding which content types to use per section — matching the right
+container to the right information is half the design work.
+ 
+---
+ 
+## Step 3 — Write the HTML
+ 
+Use the design system defined in `references/design-system.md` verbatim. Do not invent new components.
+Do not substitute fonts. Do not change the colour palette.
+ 
+### Document Shell
+ 
+```html
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>[DOCUMENT TITLE] — [SUBTITLE]</title>
+<!-- Always load these three font families, no others -->
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<style>
+  /* Paste full design system CSS here — see references/design-system.md */
+</style>
+</head>
+<body>
+<div class="page">
+<div class="container">
+  <!-- masthead -->
+  <!-- toc (if 5+ sections) -->
+  <!-- chapters -->
+  <!-- footer -->
+</div>
+</div>
+</body>
+</html>
+```
+ 
+### Critical Rules
+ 
+- **Always use IBM Plex Mono** as the body font. This is non-negotiable. The technical aesthetic depends on it.
+- **Always use Syne** for headings, labels, and numbers.
+- **Always use Lora italic** for pull quotes, taglines, and callout body text.
+- **Never use Inter, Roboto, Arial, or system fonts.** These destroy the aesthetic.
+- **Dark background always:** `#0b0d0f` page, `#111418` surface cards.
+- **Three accent colours — use them for meaning, not decoration:**
+  - Green `#4af0a0` → success, best practice, correct approach
+  - Orange `#f0a04a` → caution, nuance, worth noting
+  - Red `#f05a4a` → danger, hard rule, never-do-this
+  - Blue `#4a9ef0` → links, reference, additional context
+- **Noise texture overlay** via SVG data-URI is required on body::before. It prevents the dark background from feeling flat.
+ 
+---
+ 
+## Step 4 — Voice and Writing Standards
+ 
+This is where most documents fail. Apply these writing rules to every sentence:
+ 
+### Write Like a Practitioner
+ 
+| Weak (summariser voice)         | Strong (practitioner voice)                          |
+|---------------------------------|------------------------------------------------------|
+| "It is recommended to plan..."  | "Plan before you type. Every time."                 |
+| "Users may find it helpful..."  | "This saves hours. The quality gap is not subtle."  |
+| "There are several approaches." | "There are three. One is correct for your context." |
+| "This can sometimes cause..."   | "This will cause problems. Here is why."            |
+ 
+### Structural Voice Rules
+ 
+- **Open each chapter with the real point**, not a preamble. The reader should know the chapter's core claim by line 3.
+- **Callouts are for the one thing the reader must not miss.** Use sparingly. One per chapter maximum.
+- **Rule tables are for actionable constraints.** Left column: short label (what). Right column: the actual content (why + how).
+- **Card grids are for parallel concepts** that are each worth a distinct mental model.
+- **Compare grids are for before/after, right/wrong, or two genuine alternatives** — not for padding.
+- **Checklists are for sequential verification steps** — things a reader will literally check off.
+ 
+### Prohibited Patterns
+ 
+- "In conclusion..." — never
+- "It is worth noting that..." — cut it, just say the thing
+- "There are many ways to..." — pick the best one and say so
+- Bullet lists of more than 6 items without grouping
+- Sections that are only a paragraph of prose with no structured content
+- Generic advice that applies to any technology ("keep your code clean", "test your work")
+ 
+---
+ 
+## Step 5 — Output and Delivery
+ 
+1. Write the complete HTML file in one pass.
+2. Save to `/mnt/user-data/outputs/[descriptive-filename].html`
+3. Call `present_files` with the output path.
+4. Follow with a **brief 2–3 sentence summary** of what the document covers and any structural decisions made.
+   Do not describe the design — the user can see it.
+ 
+### File Naming Convention
+```
+[topic]-[type].html
+ 
+Examples:
+  claude-code-architect-edition.html
+  postgres-field-manual.html
+  api-design-101.html
+  onboarding-reference-guide.html
+```
+ 
+---
+ 
+## Reference Files
+ 
+Read these before building any document:
+ 
+- `references/design-system.md` — Complete CSS design system. Copy verbatim. Do not modify.
+- `references/content-types.md` — When to use each component (rule table, card grid, compare, callout, etc.)
+ 
+---
+ 
+## Quality Checklist
+ 
+Before saving the output, verify:
+ 
+- [ ] Three font families loaded (Syne, IBM Plex Mono, Lora)
+- [ ] Noise texture overlay on body::before
+- [ ] Masthead has eyebrow label, large title, subtitle/description, and meta block
+- [ ] Table of contents present if 5+ sections
+- [ ] Each section has a numbered label, H2 title, and italic tagline
+- [ ] At least one structured component per section (not prose-only)
+- [ ] Callout colours match their semantic meaning (green/orange/red)
+- [ ] Code blocks have a label badge and syntax colouring via CSS classes
+- [ ] Compare grids have red left border (bad) and green right border (good)
+- [ ] Footer has document title, edition, and version/date
+- [ ] Mobile responsive (grid columns collapse on max-width: 640px)
+- [ ] Voice passes the practitioner test — no summariser hedging
+ 

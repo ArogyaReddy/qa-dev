@@ -1,0 +1,32 @@
+[
+  {
+    "id": 1,
+    "query": "Create a new skill for extracting invoice totals from PDFs and validating currency.",
+    "should_trigger": true
+  },
+  {
+    "id": 2,
+    "query": "Improve my existing skill so it compares old vs new output quality with benchmarks.",
+    "should_trigger": true
+  },
+  {
+    "id": 3,
+    "query": "What is the weather in Bengaluru this weekend?",
+    "should_trigger": false
+  },
+  {
+    "id": 4,
+    "query": "Write a short birthday message for my friend.",
+    "should_trigger": false
+  },
+  {
+    "id": 5,
+    "query": "Generate eval assertions for a form-filling skill and show benchmark deltas.",
+    "should_trigger": true
+  },
+  {
+    "id": 6,
+    "query": "Explain photosynthesis in simple terms.",
+    "should_trigger": false
+  }
+]

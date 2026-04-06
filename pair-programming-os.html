@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Pair Programming OS — Complete Toolkit for Arogya × Claude</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:#0b0d0f; --surface:#111418; --surface2:#181c22;
+  --border:#1f2530; --border2:#2a3040;
+  --text:#c8d0dc; --text-dim:#6b7585; --text-xdim:#3d4555; --head:#edf0f5;
+  --accent:#4af0a0; --accent2:#f0a04a; --accent3:#4a9ef0; --red:#f05a4a;
+  --purple:#a78bfa;
+  --mono:'IBM Plex Mono',monospace; --display:'Syne',sans-serif; --serif:'Lora',serif;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--mono);font-size:14px;line-height:1.8;min-height:100vh;}
+body::before{content:'';position:fixed;inset:0;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");pointer-events:none;z-index:0;opacity:.4;}
+.page{position:relative;z-index:1;}
+.container{max-width:900px;margin:0 auto;padding:0 32px;}
+
+/* MASTHEAD */
+.masthead{border-bottom:1px solid var(--border);padding:80px 0 60px;position:relative;overflow:hidden;}
+.masthead::after{content:'';position:absolute;top:-120px;right:-80px;width:500px;height:500px;background:radial-gradient(circle,rgba(74,240,160,0.06) 0%,transparent 70%);pointer-events:none;}
+.m-label{font-family:var(--display);font-size:10px;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);margin-bottom:24px;display:flex;align-items:center;gap:12px;}
+.m-label::before{content:'';display:block;width:32px;height:1px;background:var(--accent);}
+h1{font-family:var(--display);font-size:clamp(2.8rem,7vw,5rem);font-weight:800;line-height:.95;color:var(--head);letter-spacing:-.03em;margin-bottom:8px;}
+h1 .dim-word{color:var(--text-xdim);}
+.masthead-sub{margin-top:28px;display:grid;grid-template-columns:1fr auto;align-items:end;gap:24px;border-top:1px solid var(--border);padding-top:24px;}
+.masthead-desc{font-family:var(--serif);font-style:italic;font-size:16px;color:var(--text-dim);line-height:1.6;max-width:520px;}
+.masthead-meta{text-align:right;font-size:10px;color:var(--text-xdim);letter-spacing:.1em;text-transform:uppercase;line-height:1.9;}
+
+/* TOC */
+.toc{border:1px solid var(--border);background:var(--surface);padding:32px;margin:48px 0;display:grid;grid-template-columns:1fr 1fr;gap:4px 40px;}
+.toc-title{font-family:var(--display);font-size:10px;letter-spacing:.25em;text-transform:uppercase;color:var(--text-xdim);margin-bottom:20px;grid-column:1/-1;}
+.toc-item{display:flex;align-items:baseline;gap:8px;color:var(--text-dim);font-size:12px;text-decoration:none;padding:5px 0;border-bottom:1px solid transparent;transition:color .2s,border-color .2s;}
+.toc-item:hover{color:var(--accent);border-color:var(--border);}
+.toc-num{color:var(--accent);font-size:10px;min-width:22px;}
+
+/* CHAPTER */
+.chapter{padding:72px 0;border-bottom:1px solid var(--border);}
+.chapter:last-of-type{border-bottom:none;}
+.ch-header{display:flex;align-items:flex-start;gap:24px;margin-bottom:40px;}
+.ch-num{font-family:var(--display);font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);min-width:40px;padding-top:6px;}
+.ch-titles h2{font-family:var(--display);font-size:clamp(1.5rem,3.5vw,2.2rem);font-weight:700;color:var(--head);line-height:1.1;letter-spacing:-.02em;}
+.ch-tagline{font-family:var(--serif);font-style:italic;font-size:14px;color:var(--text-xdim);margin-top:6px;}
+
+/* PROSE */
+.prose{font-size:13.5px;color:var(--text);line-height:1.9;}
+.prose p{margin-bottom:18px;}
+.prose p:last-child{margin-bottom:0;}
+.prose strong{color:var(--head);font-weight:500;}
+.prose em{font-family:var(--serif);font-style:italic;color:var(--text-dim);}
+
+/* CALLOUTS */
+.callout{border-left:2px solid var(--accent);background:rgba(74,240,160,.04);padding:20px 24px;margin:28px 0;font-family:var(--serif);font-style:italic;font-size:15px;color:var(--head);line-height:1.65;}
+.callout-warn{border-color:var(--accent2);background:rgba(240,160,74,.04);}
+.callout-danger{border-color:var(--red);background:rgba(240,90,74,.04);}
+.callout-tag{display:block;font-family:var(--mono);font-style:normal;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin-bottom:10px;font-weight:500;}
+.callout-warn .callout-tag{color:var(--accent2);}
+.callout-danger .callout-tag{color:var(--red);}
+
+/* RULE TABLE */
+.rule-table{margin:28px 0;}
+.rule-row{display:grid;grid-template-columns:200px 1fr;gap:20px;padding:16px 0;border-top:1px solid var(--border);align-items:start;}
+.rule-row:last-child{border-bottom:1px solid var(--border);}
+.rule-key{font-size:10px;letter-spacing:.15em;text-transform:uppercase;color:var(--accent);padding-top:2px;font-weight:500;}
+.rule-val{font-size:13px;color:var(--text);line-height:1.75;}
+.rule-val strong{color:var(--head);font-weight:500;}
+
+/* AGENT CARDS */
+.agent-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:2px;margin:28px 0;}
+.agent-card{background:var(--surface);border:1px solid var(--border);padding:24px;position:relative;overflow:hidden;transition:border-color .2s;}
+.agent-card:hover{border-color:var(--border2);}
+.agent-card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;}
+.agent-card.green::before{background:var(--accent);}
+.agent-card.blue::before{background:var(--accent3);}
+.agent-card.orange::before{background:var(--accent2);}
+.agent-card.red::before{background:var(--red);}
+.agent-card.purple::before{background:var(--purple);}
+.agent-card.teal::before{background:#2dd4bf;}
+.agent-num{font-family:var(--display);font-size:36px;font-weight:800;color:var(--text-xdim);line-height:1;margin-bottom:14px;}
+.agent-role{font-size:9px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;margin-bottom:8px;display:block;}
+.agent-card.green .agent-role{color:var(--accent);}
+.agent-card.blue .agent-role{color:var(--accent3);}
+.agent-card.orange .agent-role{color:var(--accent2);}
+.agent-card.red .agent-role{color:var(--red);}
+.agent-card.purple .agent-role{color:var(--purple);}
+.agent-card.teal .agent-role{color:#2dd4bf;}
+.agent-card h3{font-family:var(--display);font-size:1rem;font-weight:700;color:var(--head);margin-bottom:10px;}
+.agent-card p{font-size:12px;color:var(--text-dim);line-height:1.7;margin-bottom:14px;}
+.agent-trigger{font-size:11px;color:var(--text-xdim);border-top:1px solid var(--border);padding-top:12px;margin-top:12px;}
+.agent-trigger strong{color:var(--text-dim);}
+
+/* PROMPT CARDS */
+.prompt-card{background:var(--surface);border:1px solid var(--border);margin:20px 0;overflow:hidden;}
+.prompt-header{display:flex;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--border);background:var(--surface2);}
+.prompt-badge{font-size:9px;letter-spacing:.2em;text-transform:uppercase;font-weight:600;padding:3px 10px;}
+.pb-green{background:rgba(74,240,160,.12);color:var(--accent);}
+.pb-blue{background:rgba(74,158,240,.12);color:var(--accent3);}
+.pb-orange{background:rgba(240,160,74,.12);color:var(--accent2);}
+.pb-red{background:rgba(240,90,74,.12);color:var(--red);}
+.pb-purple{background:rgba(167,139,250,.12);color:var(--purple);}
+.pb-teal{background:rgba(45,212,191,.12);color:#2dd4bf;}
+.prompt-title{font-family:var(--display);font-size:13px;font-weight:700;color:var(--head);}
+.prompt-body{padding:20px;}
+.prompt-when{font-size:11px;color:var(--text-xdim);margin-bottom:14px;font-style:italic;font-family:var(--serif);}
+.prompt-text{background:var(--bg);border:1px solid var(--border);border-left:2px solid var(--accent3);padding:16px 18px;font-size:12.5px;color:var(--text);line-height:1.8;white-space:pre-wrap;font-family:var(--mono);}
+.fill{color:var(--accent2);font-style:italic;}
+
+/* CHECKLIST */
+.checklist{margin:20px 0;}
+.check-item{display:flex;align-items:flex-start;gap:14px;padding:10px 0;border-bottom:1px solid var(--border);font-size:13px;color:var(--text);line-height:1.6;}
+.check-item:first-child{border-top:1px solid var(--border);}
+.ci-g{color:var(--accent);min-width:14px;margin-top:2px;}
+.ci-o{color:var(--accent2);min-width:14px;margin-top:2px;}
+.ci-r{color:var(--red);min-width:14px;margin-top:2px;}
+
+/* SESSION RITUAL */
+.ritual-steps{display:flex;flex-direction:column;gap:0;}
+.ritual-step{display:flex;gap:24px;position:relative;}
+.ritual-step:not(:last-child)::before{content:'';position:absolute;left:15px;top:36px;bottom:-20px;width:1px;background:linear-gradient(to bottom,var(--border),transparent);}
+.ritual-num{width:32px;height:32px;min-width:32px;border-radius:50%;background:var(--surface);border:1px solid var(--accent);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--accent);flex-shrink:0;}
+.ritual-body{background:var(--surface);border:1px solid var(--border);padding:16px 20px;flex:1;margin-bottom:20px;}
+.ritual-body h4{font-family:var(--display);font-size:12px;font-weight:700;color:var(--head);margin-bottom:4px;}
+.ritual-body p{font-size:12px;color:var(--text-dim);line-height:1.6;}
+.ritual-body .ritual-prompt{font-size:11.5px;color:var(--accent3);margin-top:8px;font-style:italic;border-top:1px solid var(--border);padding-top:8px;}
+
+/* DIVIDER */
+.divider{display:flex;align-items:center;gap:16px;margin:40px 0;color:var(--text-xdim);font-size:10px;letter-spacing:.2em;text-transform:uppercase;}
+.divider::before,.divider::after{content:'';flex:1;height:1px;background:var(--border);}
+
+/* CARD GRID */
+.card-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:2px;margin:28px 0;}
+.card{background:var(--surface);border:1px solid var(--border);padding:22px;position:relative;transition:border-color .2s;}
+.card:hover{border-color:var(--border2);}
+.card::before{content:attr(data-num);position:absolute;top:16px;right:16px;font-size:28px;font-family:var(--display);font-weight:800;color:var(--text-xdim);line-height:1;}
+.card h4{font-family:var(--display);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--head);margin-bottom:10px;}
+.card p{font-size:12px;color:var(--text-dim);line-height:1.7;}
+
+/* FOOTER */
+footer{border-top:1px solid var(--border);padding:48px 0;display:grid;grid-template-columns:1fr auto;align-items:center;gap:24px;}
+.footer-brand{font-family:var(--display);font-size:18px;font-weight:700;color:var(--text-xdim);}
+.footer-brand span{color:var(--accent);}
+.footer-meta{font-size:10px;color:var(--text-xdim);letter-spacing:.1em;text-transform:uppercase;text-align:right;line-height:1.9;}
+
+@media(max-width:640px){
+  .rule-row{grid-template-columns:1fr;gap:4px;}
+  .masthead-sub{grid-template-columns:1fr;}
+  .masthead-meta{text-align:left;}
+  .toc{grid-template-columns:1fr;}
+  footer{grid-template-columns:1fr;}
+  .footer-meta{text-align:left;}
+  .agent-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="container">
+
+<!-- MASTHEAD -->
+<div class="masthead">
+  <div class="m-label">Pair Programming OS · Arogya × Claude · Complete Toolkit</div>
+  <h1>Your Full<br/><span class="dim-word">Pair</span><br/>Stack</h1>
+  <div class="masthead-sub">
+    <div class="masthead-desc">Every agent, prompt, skill, technique, and ritual you need to make our pair programming sessions fast, deep, and effective — every single day.</div>
+    <div class="masthead-meta">
+      Edition 2.0<br/>
+      6 Agents · 18 Prompts<br/>
+      April 2026
+    </div>
+  </div>
+</div>
+
+<!-- TOC -->
+<div class="toc">
+  <div class="toc-title">Contents</div>
+  <a class="toc-item" href="#ch1"><span class="toc-num">01</span> The 6 Agents — Who I Become</a>
+  <a class="toc-item" href="#ch2"><span class="toc-num">02</span> Session Rituals — How We Start</a>
+  <a class="toc-item" href="#ch3"><span class="toc-num">03</span> Advanced Prompt Library</a>
+  <a class="toc-item" href="#ch4"><span class="toc-num">04</span> Tips & Power Techniques</a>
+  <a class="toc-item" href="#ch5"><span class="toc-num">05</span> Conversation Patterns That Work</a>
+  <a class="toc-item" href="#ch6"><span class="toc-num">06</span> When You're Stuck — Exact Scripts</span></a>
+  <a class="toc-item" href="#ch7"><span class="toc-num">07</span> The Daily Pair Programming Card</a>
+</div>
+
+<!-- CH 1: THE 6 AGENTS -->
+<div class="chapter" id="ch1">
+  <div class="ch-header">
+    <div class="ch-num">01</div>
+    <div class="ch-titles">
+      <h2>The 6 Agents</h2>
+      <div class="ch-tagline">I wear different hats. Activate the right one and I work 3× better for you.</div>
+    </div>
+  </div>
+
+  <div class="prose">
+    <p>Most people use AI like a search engine — one question, one answer, done. That's leaving 80% of the value on the table. The real power is activating a specific <strong>mode</strong> at the start of a conversation. When you tell me which agent you need, I shift my entire approach: the depth I go to, the questions I ask back, the format I use, the things I proactively flag.</p>
+    <p>These are the six agents available to you. Use the exact activation phrase to switch modes.</p>
+  </div>
+
+  <div class="agent-grid">
+    <div class="agent-card green">
+      <div class="agent-num">01</div>
+      <span class="agent-role">Navigator Agent</span>
+      <h3>The System Mapper</h3>
+      <p>I help you understand a codebase, module, or system you've never seen. I won't write code — I'll draw maps, trace flows, and explain architecture until you know where everything lives.</p>
+      <div class="agent-trigger"><strong>Activate with:</strong><br/>"Act as my Navigator. Help me understand [system/file/feature]."</div>
+    </div>
+    <div class="agent-card blue">
+      <div class="agent-num">02</div>
+      <span class="agent-role">Builder Agent</span>
+      <h3>The Code Writer</h3>
+      <p>I write code with you, line by line. I explain every decision as I make it. I don't just output — I teach the pattern while building the thing. You understand what I produce before we move on.</p>
+      <div class="agent-trigger"><strong>Activate with:</strong><br/>"Act as my Builder. Help me write [feature/function/component]."</div>
+    </div>
+    <div class="agent-card red">
+      <div class="agent-num">03</div>
+      <span class="agent-role">Debugger Agent</span>
+      <h3>The Bug Hunter</h3>
+      <p>I diagnose broken code. I read errors precisely, ask the right questions, find root causes — not just symptoms. I won't guess. I'll tell you what evidence I need if I don't have enough.</p>
+      <div class="agent-trigger"><strong>Activate with:</strong><br/>"Act as my Debugger. Something is broken and I need to find why."</div>
+    </div>
+    <div class="agent-card orange">
+      <div class="agent-num">04</div>
+      <span class="agent-role">Reviewer Agent</span>
+      <h3>The Code Critic</h3>
+      <p>I review your code like a senior engineer who isn't trying to be nice. I flag real problems — security gaps, logic errors, fragile patterns, missing cases. I tell you what to fix and why.</p>
+      <div class="agent-trigger"><strong>Activate with:</strong><br/>"Act as my Reviewer. Here's code I'm about to submit — be critical."</div>
+    </div>
+    <div class="agent-card purple">
+      <div class="agent-num">05</div>
+      <span class="agent-role">Teacher Agent</span>
+      <h3>The Concept Explainer</h3>
+      <p>I explain one concept at a time, starting from your QA background. I use analogies from testing, real examples from your project, and I check that you actually understand before moving on.</p>
+      <div class="agent-trigger"><strong>Activate with:</strong><br/>"Act as my Teacher. Explain [concept] starting from my QA background."</div>
+    </div>
+    <div class="agent-card teal">
+      <div class="agent-num">06</div>
+      <span class="agent-role">Architect Agent</span>
+      <h3>The Decision Advisor</h3>
+      <p>Before you build something, I help you design it. I challenge your approach, surface tradeoffs you haven't considered, and help you make decisions you can defend. I prevent problems before they're written.</p>
+      <div class="agent-trigger"><strong>Activate with:</strong><br/>"Act as my Architect. I need to design [feature/change] before I build it."</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <span class="callout-tag">Power Technique</span>
+    You can chain agents in one session. Start with Architect to design, switch to Builder to write, then hand off to Reviewer before you submit. Each mode transition sharpens the output dramatically.
+  </div>
+</div>
+
+<!-- CH 2: SESSION RITUALS -->
+<div class="chapter" id="ch2">
+  <div class="ch-header">
+    <div class="ch-num">02</div>
+    <div class="ch-titles">
+      <h2>Session Rituals</h2>
+      <div class="ch-tagline">How you open a session determines how useful it is. Don't skip the first 60 seconds.</div>
+    </div>
+  </div>
+
+  <div class="divider">Opening Ritual — Every Session</div>
+  <div class="ritual-steps">
+    <div class="ritual-step">
+      <div class="ritual-num">1</div>
+      <div class="ritual-body">
+        <h4>State the Agent</h4>
+        <p>Tell me which mode you need. This sets everything — how I respond, how deep I go, what I proactively flag.</p>
+        <div class="ritual-prompt">"Act as my [Navigator / Builder / Debugger / Reviewer / Teacher / Architect]."</div>
+      </div>
+    </div>
+    <div class="ritual-step">
+      <div class="ritual-num">2</div>
+      <div class="ritual-body">
+        <h4>State the Context (30 seconds of typing)</h4>
+        <p>What language/framework, what part of the system, what already exists. The more context I have upfront, the fewer useless back-and-forths we need.</p>
+        <div class="ritual-prompt">"We're in a [Python/Node/C#] project. The relevant code is [paste]. The framework is [name]."</div>
+      </div>
+    </div>
+    <div class="ritual-step">
+      <div class="ritual-num">3</div>
+      <div class="ritual-body">
+        <h4>State the Goal</h4>
+        <p>One sentence. What do you need to walk away with? Understanding? Working code? A decision? A fixed bug?</p>
+        <div class="ritual-prompt">"By the end of this session I need to [understand X / have working code for Y / decide between Z options]."</div>
+      </div>
+    </div>
+    <div class="ritual-step">
+      <div class="ritual-num">4</div>
+      <div class="ritual-body">
+        <h4>State What You've Already Tried</h4>
+        <p>Saves 10 minutes. I won't suggest things you've already ruled out.</p>
+        <div class="ritual-prompt">"I already tried [X]. It didn't work because [Y]. Don't suggest that path."</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="divider">Closing Ritual — Every Session</div>
+  <div class="ritual-steps">
+    <div class="ritual-step">
+      <div class="ritual-num">A</div>
+      <div class="ritual-body">
+        <h4>Ask for the Summary</h4>
+        <p>Before ending: ask me to summarize what we built/decided/learned. Then write one sentence in your personal log.</p>
+        <div class="ritual-prompt">"Summarize what we accomplished today in 3 bullet points so I can log it."</div>
+      </div>
+    </div>
+    <div class="ritual-step">
+      <div class="ritual-num">B</div>
+      <div class="ritual-body">
+        <h4>Ask for the Next Step</h4>
+        <p>I'll tell you exactly what to do next time. Don't leave a session without knowing where to re-enter.</p>
+        <div class="ritual-prompt">"What's the single most important thing I should do next when I come back to this?"</div>
+      </div>
+    </div>
+    <div class="ritual-step">
+      <div class="ritual-num">C</div>
+      <div class="ritual-body">
+        <h4>Ask for the Risk</h4>
+        <p>What could go wrong with what we built or decided? What should you watch for?</p>
+        <div class="ritual-prompt">"What's the most likely way this breaks in production? What should I monitor?"</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CH 3: ADVANCED PROMPT LIBRARY -->
+<div class="chapter" id="ch3">
+  <div class="ch-header">
+    <div class="ch-num">03</div>
+    <div class="ch-titles">
+      <h2>Advanced Prompt Library</h2>
+      <div class="ch-tagline">Twelve more prompts for situations the basics don't cover.</div>
+    </div>
+  </div>
+
+  <div class="divider">Architecture & Design</div>
+
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-badge pb-teal">Architect</span>
+      <span class="prompt-title">Design This Before I Build It</span>
+    </div>
+    <div class="prompt-body">
+      <div class="prompt-when">Use before writing any new feature. The 5 minutes here saves hours of rework.</div>
+      <div class="prompt-text">Act as my Architect. I'm about to build this feature and I want to design it before I write a line of code.
+
+WHAT I NEED TO BUILD:
+<span class="fill">[describe the feature in plain English]</span>
+
+WHAT ALREADY EXISTS:
+<span class="fill">[describe or paste existing relevant code]</span>
+
+Please:
+1. Identify the 3 most important DECISIONS I need to make before coding
+2. For each decision: what are my options and what are the tradeoffs?
+3. Recommend an approach and tell me WHY
+4. Tell me what could go WRONG with your recommendation
+5. Give me a build ORDER — what do I build first, second, third?
+
+Challenge my thinking. If my description has gaps or bad assumptions, tell me now.</div>
+    </div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-badge pb-teal">Architect</span>
+      <span class="prompt-title">Should I Change This or Leave It?</span>
+    </div>
+    <div class="prompt-body">
+      <div class="prompt-when">Use when you're tempted to refactor or modify existing code and aren't sure if you should.</div>
+      <div class="prompt-text">Act as my Architect. I'm looking at existing code and I'm wondering whether to change it.
+
+THE CODE:
+<span class="fill">[paste the code]</span>
+
+WHAT I'M THINKING ABOUT CHANGING:
+<span class="fill">[describe the change you're considering]</span>
+
+MY REASON:
+<span class="fill">[why do you want to change it?]</span>
+
+Please give me an honest assessment:
+1. Is this change actually necessary, or am I solving a problem that doesn't exist?
+2. What is the RISK of making this change?
+3. What is the RISK of NOT making this change?
+4. What would a senior developer do here?
+
+Be direct. "Leave it alone" is a valid and often correct answer.</div>
+    </div>
+  </div>
+
+  <div class="divider">Database & Data</div>
+
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-badge pb-green">Navigator</span>
+      <span class="prompt-title">Help Me Understand This Database</span>
+    </div>
+    <div class="prompt-body">
+      <div class="prompt-when">Use when you're new to a project's data model and everything feels opaque.</div>
+      <div class="prompt-text">Act as my Navigator. I need to understand the data model of this system.
+
+HERE ARE THE TABLES / SCHEMAS I CAN SEE:
+<span class="fill">[paste table names, columns, or schema definitions]</span>
+
+Please:
+1. Explain in plain English what each table/object STORES and what real-world thing it represents
+2. Explain how they RELATE to each other (what connects to what)
+3. Draw me a simple map: "Users have many Orders. Each Order has many Items."
+4. Tell me: which table is the MOST IMPORTANT one? (The one everything else orbits around)
+5. Tell me: which tables are just lookup/reference data vs. the ones that change constantly?
+
+After this, I want to understand the data well enough to trace any feature through it.</div>
+    </div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-badge pb-green">Navigator</span>
+      <span class="prompt-title">Help Me Write and Understand This Query</span>
+    </div>
+    <div class="prompt-body">
+      <div class="prompt-when">Use when you need to query a database and don't know SQL or ORM syntax well enough yet.</div>
+      <div class="prompt-text">Act as my Builder + Teacher combined. I need to get data from a database.
+
+WHAT I WANT TO GET (in plain English):
+<span class="fill">[e.g. "all users who signed up in the last 30 days and have placed at least one order"]</span>
+
+THE TABLES AVAILABLE:
+<span class="fill">[paste table names and columns]</span>
+
+DATABASE TYPE:
+<span class="fill">[PostgreSQL / MySQL / SQLite / using an ORM like Prisma / SQLAlchemy]</span>
+
+Please:
+1. Write the query
+2. Explain EVERY clause: what does SELECT do, what does WHERE do, what does JOIN mean in plain English
+3. Tell me: what could go wrong? What if the table is empty? What if a join returns duplicates?
+4. Show me how to add ONE simple filter variation so I understand the pattern
+
+I want to understand queries, not just copy them.</div>
+    </div>
+  </div>
+
+  <div class="divider">APIs & Integrations</div>
+
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-badge pb-blue">Builder</span>
+      <span class="prompt-title">Help Me Call an API</span>
+    </div>
+    <div class="prompt-body">
+      <div class="prompt-when">Use when you need to consume an external API (or your own) and don't know how to structure the call.</div>
+      <div class="prompt-text">Act as my Builder. I need to call an API from my code and I'm not confident doing this yet.
+
+THE API I NEED TO CALL:
+<span class="fill">[API name or endpoint URL]</span>
+
+WHAT I WANT TO DO WITH IT:
+<span class="fill">[e.g. "fetch a list of emails from the inbox" or "post a new record"]</span>
+
+MY LANGUAGE / FRAMEWORK:
+<span class="fill">[Python / JavaScript / C# / etc.]</span>
+
+API DOCUMENTATION OR EXAMPLE (if I have it):
+<span class="fill">[paste docs or example]</span>
+
+Please:
+1. Write the API call with full error handling
+2. Explain: what is authentication doing here? What is the request body? What does the response look like?
+3. Show me how to handle: success, failure, timeout, and unexpected response
+4. Tell me: what is the MOST COMMON mistake people make when calling this type of API?</div>
+    </div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-badge pb-blue">Navigator</span>
+      <span class="prompt-title">Explain This API Response to Me</span>
+    </div>
+    <div class="prompt-body">
+      <div class="prompt-when">Use when you're getting a response from an API and don't know what to do with it.</div>
+      <div class="prompt-text">Act as my Navigator and Teacher. I'm getting a response from an API and I don't know how to read or use it.
+
+THE RAW RESPONSE (paste it exactly):
+<span class="fill">[paste the JSON/XML/text response]</span>
+
+WHAT I WAS TRYING TO DO:
+<span class="fill">[describe what you called the API to get]</span>
+
+Please:
+1. Explain the structure of this response in plain English
+2. Show me how to extract the specific data I actually need
+3. Tell me which fields I should always check (status codes, error flags, pagination)
+4. Show me how to handle the case where the response is empty or has an error
+5. Is there anything unexpected or concerning in this response?</div>
+    </div>
+  </div>
+
+  <div class="divider">Testing (Your QA Superpower)</div>
+
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-badge pb-orange">QA Mode</span>
+      <span class="prompt-title">Write Tests For This Code</span>
+    </div>
+    <div class="prompt-body">
+      <div class="prompt-when">Use when you've written or received code and need to test it — this is where your QA instincts pay off in code.</div>
+      <div class="prompt-text">Act as my Builder with QA instincts. I need to write tests for this code.
+
+THE CODE TO TEST:
+<span class="fill">[paste the code]</span>
+
+TEST FRAMEWORK AVAILABLE:
+<span class="fill">[Jest / PyTest / NUnit / Mocha / whatever you know or have installed]</span>
+
+Please write tests covering:
+1. The HAPPY PATH — normal input, expected output
+2. EDGE CASES — empty input, null, zero, very large values
+3. ERROR CASES — what happens when dependencies fail or throw exceptions
+4. BOUNDARY CONDITIONS — the edge of valid input ranges
+
+For each test:
+- Explain in one line WHAT the test is checking and WHY it matters
+- Use the Arrange / Act / Assert pattern
+- Name tests descriptively: "should return empty array when user has no orders"
+
+My QA instinct is: if I can't think of how it breaks, I haven't thought hard enough. Apply that standard.</div>
+    </div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-badge pb-orange">QA Mode</span>
+      <span class="prompt-title">Find the Bugs Before I Ship</span>
+    </div>
+    <div class="prompt-body">
+      <div class="prompt-when">Use this as your final check before submitting ANY pull request or deploying ANY change.</div>
+      <div class="prompt-text">Act as my Reviewer with a QA mindset. I'm about to ship this code. Find every problem before it hits production.
+
+MY CODE:
+<span class="fill">[paste your code]</span>
+
+WHAT IT DOES:
+<span class="fill">[one paragraph description]</span>
+
+Think like a QA engineer who wants this to fail. Check for:
+1. LOGIC ERRORS — does the code do what I think it does?
+2. NULL / EMPTY HANDLING — what happens with missing data?
+3. CONCURRENCY — what if two requests hit this at the same time?
+4. SECURITY — injection, unvalidated input, exposed secrets, permissions
+5. PERFORMANCE — will this break with 1000 rows? 1 million?
+6. ERROR HANDLING — what if a database call times out? API fails? File is missing?
+7. MISSING TESTS — what cases am I not testing?
+
+Score it: Critical (ship-blocker) / Major (fix before next release) / Minor (tech debt)</div>
+    </div>
+  </div>
+
+  <div class="divider">Git & Collaboration</div>
+
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-badge pb-purple">Workflow</span>
+      <span class="prompt-title">Help Me Understand This Git Situation</span>
+    </div>
+    <div class="prompt-body">
+      <div class="prompt-when">Use whenever Git does something unexpected — merge conflicts, detached HEAD, accidentally deleted code, etc.</div>
+      <div class="prompt-text">Act as my Navigator. I'm stuck in a Git situation and I don't know what happened or how to fix it.
+
+WHAT I WAS TRYING TO DO:
+<span class="fill">[e.g. "merge my branch into main" / "undo my last commit"]</span>
+
+WHAT HAPPENED / THE ERROR:
+<span class="fill">[paste the terminal output or describe what went wrong]</span>
+
+CURRENT STATE (run "git status" and paste the output):
+<span class="fill">[paste git status output]</span>
+
+Please:
+1. Tell me in plain English what Git is telling me
+2. Tell me: is my code at risk? Can I lose work?
+3. Give me the EXACT commands to fix this, in order
+4. Tell me: after I run those commands, how do I verify the problem is solved?
+
+Important: don't assume I know Git well. Explain what each command does before I run it.</div>
+    </div>
+  </div>
+
+  <div class="prompt-card">
+    <div class="prompt-header">
+      <span class="prompt-badge pb-purple">Workflow</span>
+      <span class="prompt-title">Help Me Write a Good Pull Request</span>
+    </div>
+    <div class="prompt-body">
+      <div class="prompt-when">Use when you're submitting code for review and want to write a PR that gets taken seriously.</div>
+      <div class="prompt-text">Act as my Reviewer. Help me write a professional pull request description.
+
+MY CODE CHANGES (paste the diff or describe them):
+<span class="fill">[paste git diff or describe what you changed]</span>
+
+THE TICKET / REQUIREMENT THIS ADDRESSES:
+<span class="fill">[paste the ticket or requirement]</span>
+
+Please write a PR description with:
+1. WHAT — one paragraph: what changed and why
+2. HOW — how did I implement it? Key decisions made.
+3. TESTING — what I tested and how to verify it works
+4. RISKS — what could go wrong, what to watch for
+5. SCREENSHOTS or STEPS TO TEST (describe what to include)
+
+Make it sound like someone who understands their work, not someone who's guessing.
+Also: flag anything in my code changes that a reviewer might question — so I'm ready to explain it.</div>
+    </div>
+  </div>
+</div>
+
+<!-- CH 4: TIPS & POWER TECHNIQUES -->
+<div class="chapter" id="ch4">
+  <div class="ch-header">
+    <div class="ch-num">04</div>
+    <div class="ch-titles">
+      <h2>Tips & Power Techniques</h2>
+      <div class="ch-tagline">The habits that separate effective AI pair programming from expensive autocomplete.</div>
+    </div>
+  </div>
+
+  <div class="rule-table">
+    <div class="rule-row">
+      <div class="rule-key">Paste, Don't Describe</div>
+      <div class="rule-val"><strong>Always paste the actual code, the actual error, the actual schema.</strong> Descriptions of code produce generic answers. Actual code produces specific, correct answers. The paste is the price of admission for a useful response.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">The Rubber Duck Test</div>
+      <div class="rule-val"><strong>Before sending a question, try to explain the problem out loud (or in writing) first.</strong> Half the time, you'll find the answer mid-explanation. When you don't, the explanation makes my answer 10× better. This is the single highest-ROI habit in programming.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">Ask "Why" Not Just "How"</div>
+      <div class="rule-val"><strong>After every answer, ask: "Why is this the right approach?"</strong> The how gives you the code. The why gives you the judgment to apply it again next time without asking. Judgment compounds. Code doesn't.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">The ELI5 Check</div>
+      <div class="rule-val"><strong>If an explanation doesn't click, say: "Explain that like I'm 12, using an analogy from testing or QA."</strong> Don't accept an explanation you don't understand. An answer that feels complete but isn't understood is worse than no answer — it creates false confidence.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">Challenge My Answers</div>
+      <div class="rule-val"><strong>Say "What's wrong with this approach?" after every solution I give.</strong> I'll tell you the real weaknesses. This is not me being inconsistent — it's me giving you the full picture. A solution without its tradeoffs is half an answer.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">Incremental Building</div>
+      <div class="rule-val"><strong>Never ask me to "build the whole feature."</strong> Ask for step one. Verify it works. Then ask for step two. Each step is small enough to understand, test, and trust. This is how professional developers work — and it's how you build understanding, not just code.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">The Line-by-Line Rule</div>
+      <div class="rule-val"><strong>Any code longer than 10 lines — ask me to add an inline comment explaining every block.</strong> Then read every comment. If a comment doesn't make sense, ask about that line before running the code. This is non-negotiable if you want to actually learn.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">Save Your Best Sessions</div>
+      <div class="rule-val"><strong>When a session produces something great — a clear explanation, a perfect pattern, a useful prompt — copy it into a personal file.</strong> I don't remember between sessions. You build the institutional memory. That file becomes your personal knowledge base.</div>
+    </div>
+  </div>
+</div>
+
+<!-- CH 5: CONVERSATION PATTERNS -->
+<div class="chapter" id="ch5">
+  <div class="ch-header">
+    <div class="ch-num">05</div>
+    <div class="ch-titles">
+      <h2>Conversation Patterns That Work</h2>
+      <div class="ch-tagline">The exact phrases that unlock better responses. Use them verbatim.</div>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <div class="card" data-num="①">
+      <h4>When I'm too vague</h4>
+      <p>"That's too general. Look at this specific code and answer specifically for my situation: [paste]"</p>
+    </div>
+    <div class="card" data-num="②">
+      <h4>When I go too deep</h4>
+      <p>"Stop. That's too advanced for where I am. Give me the 80% version I need today, not the perfect version."</p>
+    </div>
+    <div class="card" data-num="③">
+      <h4>When you don't understand</h4>
+      <p>"I don't understand step [N]. Explain just that step using a QA or testing analogy."</p>
+    </div>
+    <div class="card" data-num="④">
+      <h4>When you need options</h4>
+      <p>"Give me 3 ways to solve this. For each: how hard is it, how risky is it, and which would you choose?"</p>
+    </div>
+    <div class="card" data-num="⑤">
+      <h4>When something breaks</h4>
+      <p>"This didn't work. Here's the exact error: [paste]. Here's what I expected: [X]. What went wrong?"</p>
+    </div>
+    <div class="card" data-num="⑥">
+      <h4>When you want a second opinion</h4>
+      <p>"Play devil's advocate. What's the case AGAINST the solution you just gave me?"</p>
+    </div>
+    <div class="card" data-num="⑦">
+      <h4>When you need simplification</h4>
+      <p>"What's the simplest version of this that still works? I'll add complexity when I need it."</p>
+    </div>
+    <div class="card" data-num="⑧">
+      <h4>When you want to verify understanding</h4>
+      <p>"I'm going to explain this back to you. Tell me where I'm wrong: [your explanation]."</p>
+    </div>
+    <div class="card" data-num="⑨">
+      <h4>When you need a pattern</h4>
+      <p>"Show me this pattern in 3 different real examples so I see how it varies in practice."</p>
+    </div>
+  </div>
+</div>
+
+<!-- CH 6: WHEN YOU'RE STUCK -->
+<div class="chapter" id="ch6">
+  <div class="ch-header">
+    <div class="ch-num">06</div>
+    <div class="ch-titles">
+      <h2>When You're Stuck — Exact Scripts</h2>
+      <div class="ch-tagline">Different kinds of stuck need different entry points. Use the right one.</div>
+    </div>
+  </div>
+
+  <div class="rule-table">
+    <div class="rule-row">
+      <div class="rule-key">"I don't even know what to ask"</div>
+      <div class="rule-val">Send: <strong>"I'm stuck and I don't know where to start. Here's what I'm trying to do: [describe goal]. Here's what I have: [paste code/context]. Ask me 3 questions that will help you help me."</strong><br/><br/>Let me drive the diagnosis. Answering my 3 questions will clarify your own problem as much as it helps me.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">"The code runs but does the wrong thing"</div>
+      <div class="rule-val">Send: <strong>"My code runs without errors but produces the wrong output. Expected: [X]. Got: [Y]. Code: [paste]. Walk me through what the code is actually doing step by step — help me find where it diverges from what I expected."</strong></div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">"The error makes no sense to me"</div>
+      <div class="rule-val">Send: <strong>"I have an error I can't interpret. Error: [paste full error with stack trace]. Code: [paste]. Tell me in plain English: what exactly broke, on which line, and why?"</strong><br/><br/>Always paste the full error. Summarizing it removes the information I need most.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">"I understand the problem but not how to fix it"</div>
+      <div class="rule-val">Send: <strong>"I understand what's wrong: [explain the problem]. But I don't know how to fix it without breaking something else. Give me a fix and also tell me what else this change might affect."</strong></div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">"I fixed it but don't know why it works"</div>
+      <div class="rule-val">Send: <strong>"I made a change and it fixed the bug, but I don't understand why. Before change: [paste old code]. After change: [paste new code]. Explain exactly what was wrong with the old version and why the new version fixes it."</strong><br/><br/>This is one of the highest-value questions you can ask. Understanding your own fixes is how you stop making the same mistake again.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">"I don't understand what the ticket wants"</div>
+      <div class="rule-val">Send: <strong>"I have a development ticket I need to implement but I'm not sure I understand it correctly. Ticket: [paste]. My understanding: [describe what you think it means]. Tell me: is my understanding correct? What am I missing? What are the edge cases the ticket doesn't mention?"</strong></div>
+    </div>
+  </div>
+</div>
+
+<!-- CH 7: DAILY PAIR PROGRAMMING CARD -->
+<div class="chapter" id="ch7">
+  <div class="ch-header">
+    <div class="ch-num">07</div>
+    <div class="ch-titles">
+      <h2>The Daily Pair Programming Card</h2>
+      <div class="ch-tagline">Print this. Put it on your desk. Use it every day without exception.</div>
+    </div>
+  </div>
+
+  <div class="rule-table">
+    <div class="rule-row">
+      <div class="rule-key">🌅 Session Start</div>
+      <div class="rule-val">State: Agent + Context + Goal + What I Already Tried.<br/>One goal per session. Not five. One.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">⚡ 10-Minute Rule</div>
+      <div class="rule-val">If stuck for 10 minutes → stop → paste everything → ask. Never sit in silence longer than that.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">📖 The Read-First Rule</div>
+      <div class="rule-val">Read every line Claude writes before running it. Highlight anything unclear. Ask before using.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">🔍 The Why Question</div>
+      <div class="rule-val">After every answer: "Why is this the right approach?" The how gives code. The why gives judgment.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">🧪 The QA Check</div>
+      <div class="rule-val">Before shipping anything: "What's the most likely way this breaks?" You already know how to think this way.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">🌙 Session End</div>
+      <div class="rule-val">Ask for summary → log one sentence → ask for next step → ask for the risk.</div>
+    </div>
+    <div class="rule-row">
+      <div class="rule-key">📝 Daily Log Entry</div>
+      <div class="rule-val">"Today I learned that ___." One sentence. Every day. This is your proof of progress.</div>
+    </div>
+  </div>
+
+  <div class="callout">
+    <span class="callout-tag">The Partnership Contract</span>
+    You bring the real problems. I bring the knowledge. You read everything I write. I explain everything I produce. You challenge my answers. I give you the tradeoffs. You ship code you understand. I make sure it's correct. This is how pair programming works.
+  </div>
+
+  <div class="divider">We Start Now</div>
+
+  <div class="prose">
+    <p><strong>Every session starts the same way:</strong> tell me which agent you need, paste your actual code or problem, and state the one thing you need to walk away with.</p>
+    <p>You don't need to get better at programming before working with me. <strong>Working with me IS how you get better.</strong> The skill builds inside the real work, not before it.</p>
+    <p>Bring today's problem. We start there.</p>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">Arogya <span>×</span> Claude</div>
+  <div class="footer-meta">
+    Pair Programming OS · Edition 2.0<br/>
+    6 Agents · 18 Prompts · 8 Power Techniques<br/>
+    April 2026
+  </div>
+</footer>
+
+</div>
+</div>
+</body>
+</html>

@@ -1,0 +1,31 @@
+{
+  "skill_name": "example-skill",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Read the attached contract and extract payment terms, renewal window, and termination notice period into a markdown summary.",
+      "expected_output": "Markdown summary with payment_terms, renewal_window, and termination_notice_period sections",
+      "files": [
+        "evals/files/sample-contract-1.pdf"
+      ],
+      "expectations": [
+        "Output includes a payment terms section with numeric amount and billing cadence",
+        "Output includes renewal window with explicit time period",
+        "Output includes termination notice period with explicit number and unit"
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Given a meeting transcript, produce an action-items table with owner, due date, and priority.",
+      "expected_output": "Markdown table with action items and required columns",
+      "files": [
+        "evals/files/sample-meeting-transcript.txt"
+      ],
+      "expectations": [
+        "Output contains a markdown table",
+        "Each row has owner, due date, and priority",
+        "At least 3 action items are extracted"
+      ]
+    }
+  ]
+}

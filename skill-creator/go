@@ -1,0 +1,197 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+if [[ -n "${PYTHON_BIN:-}" ]]; then
+  PYTHON_CMD="$PYTHON_BIN"
+elif [[ -x "/Users/arog/.pyenv/versions/3.12.1/bin/python" ]]; then
+  PYTHON_CMD="/Users/arog/.pyenv/versions/3.12.1/bin/python"
+else
+  PYTHON_CMD="python3"
+fi
+
+usage() {
+  cat <<'EOF'
+Skill Creator GO Launcher
+
+Usage:
+  ./go <command> [args]
+
+Commands:
+  bootstrap
+      Install Python dependencies from requirements.txt.
+
+  doctor
+      Verify local requirements and show tool versions.
+
+  validate
+      Run frontmatter and format validation.
+
+  sync
+      Sync skill-creator.skill from SKILL.md.
+
+  check-sync
+      Check SKILL.md and skill-creator.skill are in sync.
+
+  test
+      Run regression tests.
+
+  eval-trigger [eval_set_json]
+      Run description trigger eval using scripts/run_eval.py.
+      Default eval set: starter/eval_set.trigger.sample.json
+
+  optimize-desc [eval_set_json] [model]
+      Run iterative description optimization.
+      Default eval set: starter/eval_set.trigger.sample.json
+      Model defaults to environment-managed setting unless provided.
+
+  aggregate <iteration_dir> [skill_name]
+      Build benchmark.json and benchmark.md from iteration directory.
+
+  review <iteration_dir> [skill_name]
+      Launch local review viewer for an iteration directory.
+
+  static-review <iteration_dir> <output_html> [skill_name]
+      Build a standalone HTML review page for headless/offline usage.
+
+Examples:
+  ./go doctor
+  ./go validate
+  ./go sync
+  ./go test
+  ./go eval-trigger
+  ./go optimize-desc starter/eval_set.trigger.sample.json claude-sonnet-4-20250514
+  ./go aggregate /tmp/my-skill-workspace/iteration-1 my-skill
+  ./go review /tmp/my-skill-workspace/iteration-1 my-skill
+  ./go static-review /tmp/my-skill-workspace/iteration-1 /tmp/review.html my-skill
+EOF
+}
+
+require_claude_for() {
+  if ! command -v claude >/dev/null 2>&1; then
+    echo "Error: claude CLI is required for this command." >&2
+    exit 1
+  fi
+}
+
+run_python() {
+  "$PYTHON_CMD" "$@"
+}
+
+cmd="${1:-}"
+if [[ -z "$cmd" ]]; then
+  usage
+  exit 0
+fi
+shift || true
+
+case "$cmd" in
+  bootstrap)
+    if [[ ! -f "$ROOT_DIR/requirements.txt" ]]; then
+      echo "Error: requirements.txt not found in $ROOT_DIR" >&2
+      exit 1
+    fi
+    "$PYTHON_CMD" -m pip install -r "$ROOT_DIR/requirements.txt"
+    ;;
+
+  doctor)
+    echo "Root: $ROOT_DIR"
+    echo "Python: $($PYTHON_CMD --version 2>/dev/null || echo 'not found')"
+    echo "Claude CLI: $(command -v claude >/dev/null 2>&1 && claude --version 2>/dev/null | head -n 1 || echo 'not found')"
+    echo "Checking required scripts..."
+    [[ -f "$ROOT_DIR/scripts/quick_validate.py" ]] || { echo "Missing scripts/quick_validate.py"; exit 1; }
+    [[ -f "$ROOT_DIR/scripts/run_eval.py" ]] || { echo "Missing scripts/run_eval.py"; exit 1; }
+    [[ -f "$ROOT_DIR/eval-viewer/generate_review.py" ]] || { echo "Missing eval-viewer/generate_review.py"; exit 1; }
+    echo "Checking Python dependency: PyYAML"
+    if "$PYTHON_CMD" -c "import yaml" >/dev/null 2>&1; then
+      echo "PyYAML: OK"
+    else
+      echo "PyYAML: missing (run ./go bootstrap)"
+    fi
+    echo "OK"
+    ;;
+
+  validate)
+    run_python "$ROOT_DIR/scripts/quick_validate.py" "$ROOT_DIR"
+    ;;
+
+  sync)
+    run_python "$ROOT_DIR/scripts/sync_skill_copy.py" "$ROOT_DIR"
+    ;;
+
+  check-sync)
+    run_python "$ROOT_DIR/scripts/sync_skill_copy.py" "$ROOT_DIR" --check
+    ;;
+
+  test)
+    (cd "$ROOT_DIR" && run_python -m unittest discover -s tests -p "test_*.py" -v)
+    ;;
+
+  eval-trigger)
+    require_claude_for "$cmd"
+    eval_set="${1:-$ROOT_DIR/starter/eval_set.trigger.sample.json}"
+    run_python "$ROOT_DIR/scripts/run_eval.py" \
+      --eval-set "$eval_set" \
+      --skill-path "$ROOT_DIR" \
+      --runs-per-query 3 \
+      --trigger-threshold 0.5 \
+      --verbose
+    ;;
+
+  optimize-desc)
+    require_claude_for "$cmd"
+    eval_set="${1:-$ROOT_DIR/starter/eval_set.trigger.sample.json}"
+    model="${2:-}"
+    if [[ -n "$model" ]]; then
+      run_python "$ROOT_DIR/scripts/run_loop.py" \
+        --eval-set "$eval_set" \
+        --skill-path "$ROOT_DIR" \
+        --model "$model" \
+        --max-iterations 5 \
+        --runs-per-query 3 \
+        --holdout 0.4 \
+        --verbose
+    else
+      echo "Error: optimize-desc needs a model argument when not using defaults." >&2
+      echo "Example: ./go optimize-desc starter/eval_set.trigger.sample.json claude-sonnet-4-20250514" >&2
+      exit 1
+    fi
+    ;;
+
+  aggregate)
+    iteration_dir="${1:-}"
+    skill_name="${2:-my-skill}"
+    if [[ -z "$iteration_dir" ]]; then
+      echo "Error: aggregate requires iteration_dir" >&2
+      exit 1
+    fi
+    (cd "$ROOT_DIR" && run_python -m scripts.aggregate_benchmark "$iteration_dir" --skill-name "$skill_name")
+    ;;
+
+  review)
+    iteration_dir="${1:-}"
+    skill_name="${2:-my-skill}"
+    if [[ -z "$iteration_dir" ]]; then
+      echo "Error: review requires iteration_dir" >&2
+      exit 1
+    fi
+    run_python "$ROOT_DIR/eval-viewer/generate_review.py" "$iteration_dir" --skill-name "$skill_name"
+    ;;
+
+  static-review)
+    iteration_dir="${1:-}"
+    output_html="${2:-}"
+    skill_name="${3:-my-skill}"
+    if [[ -z "$iteration_dir" || -z "$output_html" ]]; then
+      echo "Error: static-review requires iteration_dir and output_html" >&2
+      exit 1
+    fi
+    run_python "$ROOT_DIR/eval-viewer/generate_review.py" "$iteration_dir" --skill-name "$skill_name" --static "$output_html"
+    ;;
+
+  *)
+    echo "Unknown command: $cmd" >&2
+    usage
+    exit 1
+    ;;
+esac
