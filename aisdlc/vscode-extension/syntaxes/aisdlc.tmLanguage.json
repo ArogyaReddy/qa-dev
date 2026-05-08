@@ -1,0 +1,83 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "AI-SDLC",
+  "patterns": [
+    {
+      "include": "#comments"
+    },
+    {
+      "include": "#keywords"
+    },
+    {
+      "include": "#strings"
+    },
+    {
+      "include": "#agents"
+    },
+    {
+      "include": "#conditions"
+    }
+  ],
+  "repository": {
+    "comments": {
+      "patterns": [
+        {
+          "match": "(#).*$\\n?",
+          "name": "comment.line.number-sign.aisdlc",
+          "captures": {
+            "1": {
+              "name": "punctuation.definition.comment.aisdlc"
+            }
+          }
+        }
+      ]
+    },
+    "keywords": {
+      "patterns": [
+        {
+          "match": "\\b(WHEN|SELECT|DO|IF|THEN|ELSE|ENDIF|WHILE|ENDWHILE|LOG)\\b",
+          "name": "keyword.control.aisdlc"
+        }
+      ]
+    },
+    "agents": {
+      "patterns": [
+        {
+          "match": "(?<=SELECT\\s+)[a-zA-Z0-9_-]+",
+          "name": "entity.name.type.class.aisdlc"
+        }
+      ]
+    },
+    "conditions": {
+      "patterns": [
+        {
+          "begin": "\\(",
+          "end": "\\)",
+          "name": "meta.group.condition.aisdlc",
+          "patterns": [
+            {
+              "match": "[a-zA-Z0-9_]+",
+              "name": "variable.parameter.aisdlc"
+            }
+          ]
+        }
+      ]
+    },
+    "strings": {
+      "patterns": [
+        {
+          "begin": "\"",
+          "end": "\"",
+          "name": "string.quoted.double.aisdlc",
+          "patterns": [
+            {
+              "match": "\\\\.",
+              "name": "constant.character.escape.aisdlc"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "scopeName": "source.aisdlc"
+}

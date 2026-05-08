@@ -1,0 +1,45 @@
+# Production TDD Pipeline Blueprint
+# This workflow runs a full Test-Driven Development cycle on the QA-Dev Python codebase.
+
+WHEN feature_requested
+LOG "============================================="
+LOG "🚀 STARTING PRODUCTION TDD WORKFLOW"
+LOG "============================================="
+
+SELECT Architect
+LOG "Architect is reviewing the task constraints and creating the plan..."
+# In a real environment, this might trigger a Claude command to generate a design doc.
+DO echo "Plan generated: TDD approach confirmed."
+
+SELECT Tester
+LOG "Tester is writing the failing integration and unit tests..."
+# We run pytest. If tests don't exist or fail, Exit Code is 1, `tests_fail` becomes true.
+DO python -m pytest skill-creator/tests/ || echo "Tests failed as expected in TDD."
+
+WHILE tests_fail
+  LOG "❌ Tests are red. Invoking Builder/Debugger loop..."
+  SELECT Builder
+  LOG "Builder is reading the test errors and writing the implementation code..."
+  
+  # ACTUAL ACTION: Here we would trigger Claude to edit the files. 
+  # For example: DO claude -p "Fix the code so pytest passes" 
+  DO echo "Simulating: AI is fixing the code using Claude CLI..."
+
+  LOG "Re-running test suite..."
+  DO python -m pytest skill-creator/tests/
+ENDWHILE
+
+SELECT Reviewer
+LOG "✅ Tests are green! Reviewer is performing static analysis..."
+
+IF (contains_security_risk)
+  LOG "🚨 ALERT: Security vulnerability detected in the new code."
+  # We fail the pipeline to prevent unsafe code from merging
+  DO exit 1
+ELSE
+  LOG "🛡️ Code is secure and standard-compliant."
+ENDIF
+
+LOG "============================================="
+LOG "🎉 FEATURE READY FOR MERGE"
+LOG "============================================="

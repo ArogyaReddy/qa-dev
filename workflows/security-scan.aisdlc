@@ -1,0 +1,21 @@
+LOG "Starting Codebase Security Scan..."
+
+SELECT reviewer
+
+LOG "Running SAST scanner..."
+DO "npm run scan:sast"
+
+IF (vulnerabilities_found)
+    LOG "Critical vulnerabilities detected! Engaging AI security analysis..."
+    SELECT architect
+    
+    WHILE (vulnerabilities_found)
+        LOG "Applying security patch..."
+        DO "npm run ai-patch-security"
+        DO "npm run scan:sast"
+    ENDWHILE
+    
+    LOG "Security patches applied successfully."
+ENDIF
+
+LOG "Security Audit Complete. No known vulnerabilities."

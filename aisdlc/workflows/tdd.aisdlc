@@ -1,0 +1,14 @@
+WHEN new_feature_requested
+SELECT Architect
+LOG "Architect is planning the test-first strategy..."
+SELECT Tester
+LOG "Tester is writing the tests (they will fail first!)..."
+DO run_tests
+SELECT Builder
+LOG "Builder is writing the code to pass the tests..."
+DO run_tests
+WHILE tests_fail
+  SELECT Debugger
+  LOG "Debugger is fixing the code!"
+  DO run_tests
+LOG "All tests passed! Feature is ready!"

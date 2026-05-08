@@ -1,0 +1,29 @@
+LOG "Starting Automated PR Review..."
+
+SELECT reviewer
+
+LOG "Analyzing code formatting and linting..."
+DO "npm run lint"
+
+IF (lint_failed)
+    LOG "Linting failed. Attempting auto-fix..."
+    DO "npm run lint:fix"
+    SELECT builder
+    DO "git add . && git commit -m 'chore: auto-fix linting issues'"
+ENDIF
+
+LOG "Running Unit Test Suite..."
+DO "npm test"
+
+IF (tests_failed)
+    LOG "Tests failed! Analyzing failure output..."
+    SELECT debugger
+    WHILE (tests_failed)
+        LOG "Fixing test failure..."
+        DO "npm run generate-fix"
+        DO "npm test"
+    ENDWHILE
+    LOG "Tests passed after AI intervention."
+ENDIF
+
+LOG "PR Review Complete. Code is clean and passing."

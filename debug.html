@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Diagnosis-First Debug Protocol — Claude Code Field Manual</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=IBM+Plex+Mono:wght@300;400;500&family=Lora:ital,wght@0,400;0,500;1,400&display=swap" rel="stylesheet"/>
+<style>
+:root {
+  --bg:        #0b0d0f;
+  --surface:   #111418;
+  --surface2:  #181c22;
+  --border:    #1f2530;
+  --border2:   #2a3040;
+  --text:      #c8d0dc;
+  --text-dim:  #6b7585;
+  --text-xdim: #3d4555;
+  --head:      #edf0f5;
+  --accent:    #4af0a0;
+  --accent2:   #f0a04a;
+  --accent3:   #4a9ef0;
+  --red:       #f05a4a;
+  --mono:      'IBM Plex Mono', monospace;
+  --display:   'Syne', sans-serif;
+  --serif:     'Lora', serif;
+}
+
+- { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+body {
+background: var(–bg);
+color: var(–text);
+font-family: var(–mono);
+font-size: 14px;
+line-height: 1.8;
+min-height: 100vh;
+}
+
+body::before {
+content: ‘’;
+position: fixed; inset: 0;
+background-image: url(“data:image/svg+xml,%3Csvg viewBox=‘0 0 256 256’ xmlns=‘http://www.w3.org/2000/svg’%3E%3Cfilter id=‘n’%3E%3CfeTurbulence type=‘fractalNoise’ baseFrequency=‘0.9’ numOctaves=‘4’ stitchTiles=‘stitch’/%3E%3C/filter%3E%3Crect width=‘100%25’ height=‘100%25’ filter=‘url(%23n)’ opacity=‘0.03’/%3E%3C/svg%3E”);
+pointer-events: none; z-index: 0; opacity: .4;
+}
+
+.page { position: relative; z-index: 1; }
+.container { max-width: 900px; margin: 0 auto; padding: 0 32px; }
+
+/* MASTHEAD */
+.masthead {
+border-bottom: 1px solid var(–border);
+padding: 80px 0 60px;
+position: relative;
+overflow: hidden;
+}
+.masthead::after {
+content: ‘’;
+position: absolute;
+top: -120px; right: -80px;
+width: 500px; height: 500px;
+background: radial-gradient(circle, rgba(74,240,160,0.06) 0%, transparent 70%);
+pointer-events: none;
+}
+.m-label {
+font-family: var(–display);
+font-size: 10px;
+letter-spacing: .3em;
+text-transform: uppercase;
+color: var(–accent);
+margin-bottom: 24px;
+display: flex; align-items: center; gap: 12px;
+}
+.m-label::before {
+content: ‘’; display: block;
+width: 32px; height: 1px;
+background: var(–accent);
+}
+h1 {
+font-family: var(–display);
+font-size: clamp(3rem, 7vw, 5rem);
+font-weight: 800;
+line-height: .95;
+color: var(–head);
+letter-spacing: -.03em;
+margin-bottom: 8px;
+}
+h1 .dim-word { color: var(–text-xdim); }
+.masthead-sub {
+margin-top: 28px;
+display: grid;
+grid-template-columns: 1fr auto;
+align-items: end;
+gap: 24px;
+border-top: 1px solid var(–border);
+padding-top: 24px;
+}
+.masthead-desc {
+font-family: var(–serif);
+font-style: italic;
+font-size: 16px;
+color: var(–text-dim);
+line-height: 1.6;
+max-width: 520px;
+}
+.masthead-meta {
+text-align: right;
+font-size: 10px;
+color: var(–text-xdim);
+letter-spacing: .1em;
+text-transform: uppercase;
+line-height: 1.9;
+}
+
+/* TOC */
+.toc {
+border: 1px solid var(–border);
+background: var(–surface);
+padding: 32px;
+margin: 48px 0;
+display: grid;
+grid-template-columns: 1fr 1fr;
+gap: 4px 40px;
+}
+.toc-title {
+font-family: var(–display);
+font-size: 10px;
+letter-spacing: .25em;
+text-transform: uppercase;
+color: var(–text-xdim);
+margin-bottom: 20px;
+grid-column: 1 / -1;
+}
+.toc-item {
+display: flex; align-items: baseline; gap: 8px;
+color: var(–text-dim);
+font-size: 12px;
+text-decoration: none;
+padding: 5px 0;
+border-bottom: 1px solid transparent;
+transition: color .2s, border-color .2s;
+}
+.toc-item:hover { color: var(–accent); border-color: var(–border); }
+.toc-num { color: var(–accent); font-size: 10px; min-width: 22px; }
+
+/* CHAPTER */
+.chapter { padding: 72px 0; border-bottom: 1px solid var(–border); }
+.chapter:last-of-type { border-bottom: none; }
+.ch-header { display: flex; align-items: flex-start; gap: 24px; margin-bottom: 40px; }
+.ch-num {
+font-family: var(–display);
+font-size: 10px;
+letter-spacing: .2em;
+text-transform: uppercase;
+color: var(–accent);
+min-width: 40px;
+padding-top: 6px;
+}
+.ch-titles h2 {
+font-family: var(–display);
+font-size: clamp(1.5rem, 3.5vw, 2.2rem);
+font-weight: 700;
+color: var(–head);
+line-height: 1.1;
+letter-spacing: -.02em;
+}
+.ch-titles .ch-tagline {
+font-family: var(–serif);
+font-style: italic;
+font-size: 14px;
+color: var(–text-xdim);
+margin-top: 6px;
+}
+
+/* PROSE */
+.prose { font-family: var(–mono); font-size: 13.5px; color: var(–text); line-height: 1.9; }
+.prose p { margin-bottom: 18px; }
+.prose p:last-child { margin-bottom: 0; }
+.prose strong { color: var(–head); font-weight: 500; }
+.prose em { font-family: var(–serif); font-style: italic; color: var(–text-dim); }
+.prose code { color: var(–accent2); font-size: 12px; }
+
+/* CALLOUTS */
+.callout {
+border-left: 2px solid var(–accent);
+background: rgba(74,240,160,.04);
+padding: 20px 24px;
+margin: 28px 0;
+font-family: var(–serif);
+font-style: italic;
+font-size: 15px;
+color: var(–head);
+line-height: 1.65;
+}
+.callout-warn { border-color: var(–accent2); background: rgba(240,160,74,.04); }
+.callout-danger { border-color: var(–red); background: rgba(240,90,74,.04); }
+.callout-tag {
+display: block;
+font-family: var(–mono);
+font-style: normal;
+font-size: 9px;
+letter-spacing: .2em;
+text-transform: uppercase;
+color: var(–accent);
+margin-bottom: 10px;
+font-weight: 500;
+}
+.callout-warn .callout-tag { color: var(–accent2); }
+.callout-danger .callout-tag { color: var(–red); }
+
+/* RULE TABLE */
+.rule-table { margin: 28px 0; }
+.rule-row {
+display: grid;
+grid-template-columns: 200px 1fr;
+gap: 20px;
+padding: 16px 0;
+border-top: 1px solid var(–border);
+align-items: start;
+}
+.rule-row:last-child { border-bottom: 1px solid var(–border); }
+.rule-key {
+font-size: 10px;
+letter-spacing: .15em;
+text-transform: uppercase;
+color: var(–accent);
+padding-top: 2px;
+font-weight: 500;
+}
+.rule-val { font-size: 13px; color: var(–text); line-height: 1.75; }
+.rule-val strong { color: var(–head); font-weight: 500; }
+
+/* CODE BLOCKS */
+.code {
+background: var(–surface);
+border: 1px solid var(–border);
+border-top: 2px solid var(–accent);
+padding: 24px;
+margin: 24px 0;
+overflow-x: auto;
+position: relative;
+}
+.code-label {
+position: absolute;
+top: -1px; right: 16px;
+background: var(–accent);
+color: var(–bg);
+font-size: 9px;
+font-weight: 500;
+letter-spacing: .15em;
+text-transform: uppercase;
+padding: 2px 8px;
+}
+.code pre {
+font-family: var(–mono);
+font-size: 12.5px;
+line-height: 1.7;
+color: var(–text);
+white-space: pre;
+}
+.code .c   { color: var(–text-xdim); }
+.code .kw  { color: var(–accent3);   }
+.code .str { color: var(–accent2);   }
+.code .fn  { color: var(–accent);    }
+.code .flag{ color: var(–accent2);   }
+
+/* PHASE FLOW */
+.phase-flow {
+display: grid;
+grid-template-columns: repeat(5, 1fr);
+gap: 2px;
+margin: 28px 0;
+}
+.phase-box {
+background: var(–surface);
+border: 1px solid var(–border);
+padding: 20px 16px;
+position: relative;
+text-align: center;
+}
+.phase-box.active { border-color: var(–accent); }
+.phase-box.danger { border-color: var(–red); }
+.phase-num {
+font-family: var(–display);
+font-size: 28px;
+font-weight: 800;
+color: var(–text-xdim);
+line-height: 1;
+margin-bottom: 8px;
+}
+.phase-box.active .phase-num { color: var(–accent); }
+.phase-box.danger .phase-num { color: var(–red); }
+.phase-name {
+font-family: var(–display);
+font-size: 10px;
+letter-spacing: .15em;
+text-transform: uppercase;
+color: var(–head);
+margin-bottom: 6px;
+}
+.phase-desc {
+font-size: 10px;
+color: var(–text-dim);
+line-height: 1.5;
+}
+.phase-arrow {
+position: absolute;
+right: -10px; top: 50%;
+transform: translateY(-50%);
+color: var(–accent);
+font-size: 14px;
+z-index: 2;
+}
+
+/* COMPARE GRID */
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; margin: 28px 0; border: 1px solid var(–border); }
+.compare-col { background: var(–surface); padding: 24px; }
+.compare-col:first-child { border-right: 2px solid var(–red); }
+.compare-col:last-child  { border-left:  2px solid var(–accent); }
+.compare-col h4 {
+font-family: var(–display); font-size: 11px;
+letter-spacing: .2em; text-transform: uppercase; margin-bottom: 16px;
+}
+.compare-col:first-child h4 { color: var(–red); }
+.compare-col:last-child  h4 { color: var(–accent); }
+.compare-col p { font-size: 12.5px; color: var(–text-dim); line-height: 1.7; font-family: var(–mono); }
+.compare-col p + p { margin-top: 10px; }
+
+/* CARD GRID */
+.card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 2px; margin: 28px 0; }
+.card { background: var(–surface); border: 1px solid var(–border); padding: 22px; position: relative; transition: border-color .2s; }
+.card:hover { border-color: var(–border2); }
+.card::before { content: attr(data-num); position: absolute; top: 16px; right: 16px; font-size: 28px; font-family: var(–display); font-weight: 800; color: var(–text-xdim); line-height: 1; }
+.card h4 { font-family: var(–display); font-size: 12px; letter-spacing: .12em; text-transform: uppercase; color: var(–head); margin-bottom: 10px; }
+.card p { font-size: 12px; color: var(–text-dim); line-height: 1.7; }
+
+/* CHECKLIST */
+.checklist { margin: 20px 0; }
+.check-item { display: flex; align-items: flex-start; gap: 14px; padding: 10px 0; border-bottom: 1px solid var(–border); font-size: 13px; color: var(–text); line-height: 1.6; }
+.check-item:first-child { border-top: 1px solid var(–border); }
+.check-icon       { color: var(–accent);  min-width: 14px; margin-top: 2px; }
+.check-icon.warn  { color: var(–accent2); }
+.check-icon.danger{ color: var(–red);     }
+
+/* FOOTER */
+footer { border-top: 1px solid var(–border); padding: 48px 0; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 24px; }
+.footer-brand { font-family: var(–display); font-size: 18px; font-weight: 700; color: var(–text-xdim); letter-spacing: -.01em; }
+.footer-brand span { color: var(–accent); }
+.footer-meta { font-size: 10px; color: var(–text-xdim); letter-spacing: .1em; text-transform: uppercase; text-align: right; line-height: 1.9; }
+
+@media (max-width: 640px) {
+.compare { grid-template-columns: 1fr; }
+.phase-flow { grid-template-columns: 1fr 1fr; }
+.rule-row { grid-template-columns: 1fr; gap: 4px; }
+.masthead-sub { grid-template-columns: 1fr; }
+.masthead-meta { text-align: left; }
+.toc { grid-template-columns: 1fr; }
+footer { grid-template-columns: 1fr; }
+.footer-meta { text-align: left; }
+}
+</style>
+
+</head>
+<body>
+<div class="page">
+<div class="container">
+
+  <!-- MASTHEAD -->
+
+  <div class="masthead">
+    <div class="m-label">Claude Code Field Manual</div>
+    <h1>Diagnosis<br><span class="dim-word">First.</span></h1>
+    <div class="masthead-sub">
+      <p class="masthead-desc">A five-phase protocol that eliminates 15-iteration debug loops by enforcing root cause certainty before the first line of code is written.</p>
+      <div class="masthead-meta">
+        Edition 1.0<br>
+        Claude Code · Sonnet<br>
+        /debug command<br>
+        2026
+      </div>
+    </div>
+  </div>
+
+  <!-- TOC -->
+
+  <div class="toc">
+    <div class="toc-title">Contents</div>
+    <a href="#why" class="toc-item"><span class="toc-num">01</span>Why Loops Happen</a>
+    <a href="#phases" class="toc-item"><span class="toc-num">02</span>The Five Phases</a>
+    <a href="#intake" class="toc-item"><span class="toc-num">03</span>Phase 1 — Intake</a>
+    <a href="#diagnose" class="toc-item"><span class="toc-num">04</span>Phase 2 — Diagnose</a>
+    <a href="#verify" class="toc-item"><span class="toc-num">05</span>Phase 3 — Verify</a>
+    <a href="#fix" class="toc-item"><span class="toc-num">06</span>Phase 4 — Fix</a>
+    <a href="#hardrules" class="toc-item"><span class="toc-num">07</span>Hard Rules</a>
+    <a href="#token" class="toc-item"><span class="toc-num">08</span>Token Efficiency</a>
+    <a href="#install" class="toc-item"><span class="toc-num">09</span>Installation</a>
+    <a href="#patterns" class="toc-item"><span class="toc-num">10</span>Anti-Patterns</a>
+  </div>
+
+  <!-- CH 01 -->
+
+  <div class="chapter" id="why">
+    <div class="ch-header">
+      <div class="ch-num">01</div>
+      <div class="ch-titles">
+        <h2>Why Loops Happen</h2>
+        <div class="ch-tagline">The root cause of 15-iteration sessions is almost never a hard problem.</div>
+      </div>
+    </div>
+    <div class="prose">
+      <p>Claude is wired to <strong>do something</strong>. Given "fix this bug," it produces a fix — the fastest plausible fix — because completing the task looks like success. When that fix fails, it produces another. And another. You are paying for Claude's uncertainty with your tokens.</p>
+      <p>The iterations are not evidence that the bug is hard. They are evidence that diagnosis was skipped. The moment Claude understands the actual root cause with evidence — not a plausible hypothesis, but a confirmed cause — the fix is almost always two to ten lines. The problem was never the fix. The problem was the loop that preceded it.</p>
+    </div>
+
+```
+<div class="callout-danger callout">
+  <span class="callout-tag">Core Insight</span>
+  Premature fixing is not a Claude problem. It is a prompt structure problem. The /debug command fixes the structure.
+</div>
+
+<div class="compare">
+  <div class="compare-col">
+    <h4>Without This Protocol</h4>
+    <p>"Fix this bug" → Claude guesses cause → writes fix → fix fails → guesses again → 15 iterations → cost explodes.</p>
+    <p>You are paying for Claude to be wrong repeatedly until it gets lucky.</p>
+  </div>
+  <div class="compare-col">
+    <h4>With This Protocol</h4>
+    <p>Intake → trace data path → form 3 hypotheses → eliminate 2 → confirm 1 → write minimum fix → done.</p>
+    <p>You are paying for Claude to reason once and fix correctly.</p>
+  </div>
+</div>
+```
+
+  </div>
+
+  <!-- CH 02 -->
+
+  <div class="chapter" id="phases">
+    <div class="ch-header">
+      <div class="ch-num">02</div>
+      <div class="ch-titles">
+        <h2>The Five Phases</h2>
+        <div class="ch-tagline">Each phase has exactly one job. Do not combine them.</div>
+      </div>
+    </div>
+
+```
+<div class="phase-flow">
+  <div class="phase-box active">
+    <div class="phase-num">1</div>
+    <div class="phase-name">Intake</div>
+    <div class="phase-desc">Collect all context. Ask for what's missing.</div>
+    <div class="phase-arrow">→</div>
+  </div>
+  <div class="phase-box active">
+    <div class="phase-num">2</div>
+    <div class="phase-name">Diagnose</div>
+    <div class="phase-desc">Trace data path. Form 3 hypotheses.</div>
+    <div class="phase-arrow">→</div>
+  </div>
+  <div class="phase-box active">
+    <div class="phase-num">3</div>
+    <div class="phase-name">Verify</div>
+    <div class="phase-desc">Eliminate 2, confirm 1. Evidence required.</div>
+    <div class="phase-arrow">→</div>
+  </div>
+  <div class="phase-box active">
+    <div class="phase-num">4</div>
+    <div class="phase-name">Fix</div>
+    <div class="phase-desc">Minimum change. Stated scope. Nothing extra.</div>
+    <div class="phase-arrow">→</div>
+  </div>
+  <div class="phase-box">
+    <div class="phase-num">5</div>
+    <div class="phase-name">Confirm</div>
+    <div class="phase-desc">Verify fix works. Flag edge cases.</div>
+  </div>
+</div>
+
+<div class="callout callout-warn">
+  <span class="callout-tag">Critical Rule</span>
+  Phases 1–3 produce no code. No suggestions. No "you could try..." statements. The only valid outputs are observations, hypotheses, and questions. Enforce this or the protocol collapses.
+</div>
+```
+
+  </div>
+
+  <!-- CH 03 -->
+
+  <div class="chapter" id="intake">
+    <div class="ch-header">
+      <div class="ch-num">03</div>
+      <div class="ch-titles">
+        <h2>Phase 1 — Intake</h2>
+        <div class="ch-tagline">Incomplete context is the single biggest driver of iteration loops.</div>
+      </div>
+    </div>
+    <div class="prose">
+      <p>Front-load everything. The cost of a 30-second context dump at session start is nothing compared to the cost of Claude asking mid-session — or worse, inferring wrong and running 8 iterations before you figure out it was working from bad assumptions.</p>
+    </div>
+
+```
+<div class="rule-table">
+  <div class="rule-row">
+    <div class="rule-key">Error Message</div>
+    <div class="rule-val"><strong>Exact text only.</strong> Not paraphrased. Not "something about null pointer." The raw error string including any codes.</div>
+  </div>
+  <div class="rule-row">
+    <div class="rule-key">Stack Trace</div>
+    <div class="rule-val"><strong>Full trace.</strong> Truncated stack traces hide the actual call origin. If it's long, paste all of it — Claude can skim, but it cannot reconstruct what you cut.</div>
+  </div>
+  <div class="rule-row">
+    <div class="rule-key">Recent Changes</div>
+    <div class="rule-val"><strong>Last 3 commits or edits</strong> before the bug appeared. Env changes, config changes, dependency bumps. The bug almost always correlates with something that changed.</div>
+  </div>
+  <div class="rule-row">
+    <div class="rule-key">Affected Files</div>
+    <div class="rule-val">Every file in the call path. If you don't know, list the files you think are involved — Claude will ask for the rest.</div>
+  </div>
+  <div class="rule-row">
+    <div class="rule-key">Expected vs Actual</div>
+    <div class="rule-val">What <strong>should</strong> happen, and what <strong>actually</strong> happens. Not the error — the behavioral difference. This is often the clearest signal to root cause.</div>
+  </div>
+  <div class="rule-row">
+    <div class="rule-key">Environment</div>
+    <div class="rule-val">OS, runtime/framework versions, relevant config flags. Bugs that "only happen in prod" are almost always environment bugs — catch them here.</div>
+  </div>
+</div>
+```
+
+  </div>
+
+  <!-- CH 04 -->
+
+  <div class="chapter" id="diagnose">
+    <div class="ch-header">
+      <div class="ch-num">04</div>
+      <div class="ch-titles">
+        <h2>Phase 2 — Diagnose</h2>
+        <div class="ch-tagline">Trace the data. Don't guess at it.</div>
+      </div>
+    </div>
+    <div class="prose">
+      <p>Most bugs are not logic errors. They are <strong>data arrival errors</strong> — the wrong value showed up somewhere, and the logic correctly processed the wrong input. Trace the value, not the function.</p>
+    </div>
+
+```
+<div class="code">
+  <div class="code-label">Data Path Template</div>
+  <pre><span class="kw">ORIGIN:</span>   <span class="str">[where the value comes from — DB, API, user input, config]</span>
+```
+
+→ <span class="fn">transform_1()</span>  <span class="c">// file.ts:42 — what changes here</span>
+→ <span class="fn">transform_2()</span>  <span class="c">// service.ts:118 — what changes here</span>
+→ <span class="fn">transform_3()</span>  <span class="c">// util.ts:7 — what changes here</span>
+→ <span class="flag">FAILURE POINT:</span> <span class="str">exact location where behavior diverges</span>
+
+<span class="c">// Do not skip steps. Every transformation is a potential failure point.</span></pre>
+</div>
+
+```
+<div class="prose">
+  <p>After tracing the data path, form exactly three hypotheses. Not one (overconfident), not five (unfocused). Three — ranked by likelihood. Each one must have a <strong>single testable check</strong> that confirms or eliminates it.</p>
+</div>
+
+<div class="code">
+  <div class="code-label">Hypothesis Format</div>
+  <pre><span class="kw">H1</span> <span class="flag">[MOST LIKELY]:</span> <span class="str">The value is null at transform_2 because config.env is unset in test mode</span>
+```
+
+<span class="fn">→ Confirm by:</span> Log config.env value at service.ts:118 startup
+
+<span class="kw">H2:</span> <span class="str">Race condition — transform_3 runs before transform_2 resolves</span>
+<span class="fn">→ Confirm by:</span> Check if transform_2 is async and awaited at call site
+
+<span class="kw">H3:</span> <span class="str">Upstream API response schema changed — ‘id’ field renamed to ‘uuid’</span>
+<span class="fn">→ Confirm by:</span> Diff API response against the type definition in types.ts</pre>
+</div>
+
+```
+<div class="callout callout-danger">
+  <span class="callout-tag">Hard Rule</span>
+  Never list a hypothesis you cannot test. Untestable hypotheses are not hypotheses — they are guesses dressed up as analysis. If you cannot state the check, drop the hypothesis.
+</div>
+```
+
+  </div>
+
+  <!-- CH 05 -->
+
+  <div class="chapter" id="verify">
+    <div class="ch-header">
+      <div class="ch-num">05</div>
+      <div class="ch-titles">
+        <h2>Phase 3 — Verify</h2>
+        <div class="ch-tagline">Elimination is the work. Confirmation is the reward.</div>
+      </div>
+    </div>
+    <div class="prose">
+      <p>Run the check for H1. Report what you found. If H1 is eliminated, move to H2. Do not jump to H2 early because H1 is inconclusive — inconclusive means you need more data, not that H2 is right.</p>
+      <p>At the end of this phase, exactly one hypothesis must be confirmed with evidence. If none are confirmed after running all three checks, <strong>stop and ask for more context</strong>. Do not proceed to a fix based on "probably H2."</p>
+    </div>
+
+```
+<div class="code">
+  <div class="code-label">Verification Output Format</div>
+  <pre><span class="kw">H1 CHECK:</span>  Logged config.env at startup → value is <span class="str">"undefined"</span> in test mode
+```
+
+<span class="kw">H1 RESULT:</span> <span class="fn">CONFIRMED</span> — config.env is not set; null propagates to transform_2
+
+<span class="kw">H2 CHECK:</span>  Skipped — root cause confirmed at H1
+<span class="kw">H3 CHECK:</span>  Skipped — root cause confirmed at H1
+
+<span class="flag">ROOT CAUSE CONFIRMED:</span> <span class="str">config.env is undefined in test environment; transform_2 does not guard against null</span>
+<span class="kw">EVIDENCE:</span>  Log output at service.ts:118 shows config.env = undefined
+<span class="kw">ELIMINATED:</span> H2 (untested, unnecessary), H3 (untested, unnecessary)</pre>
+</div>
+
+  </div>
+
+  <!-- CH 06 -->
+
+  <div class="chapter" id="fix">
+    <div class="ch-header">
+      <div class="ch-num">06</div>
+      <div class="ch-titles">
+        <h2>Phase 4 — Minimal Fix</h2>
+        <div class="ch-tagline">The smallest correct change. Not the cleanest. Not a refactor.</div>
+      </div>
+    </div>
+    <div class="prose">
+      <p>You have a confirmed root cause. Now state three things before writing a single line of code: the minimum change, what you will not touch, and the regression risk. Then write the fix.</p>
+    </div>
+
+```
+<div class="rule-table">
+  <div class="rule-row">
+    <div class="rule-key">Minimum Change</div>
+    <div class="rule-val">The <strong>smallest</strong> code change that addresses the confirmed root cause. Not the tidiest. Not the "right" way to redesign the module. The fix that works with minimal blast radius.</div>
+  </div>
+  <div class="rule-row">
+    <div class="rule-key">Out of Scope</div>
+    <div class="rule-val">Explicitly list files and logic you will not touch. This is not optional — it forces Claude to articulate scope, which prevents scope creep that introduces new bugs.</div>
+  </div>
+  <div class="rule-row">
+    <div class="rule-key">Regression Risk</div>
+    <div class="rule-val">What existing behavior could this change break? Be specific. "Nothing" is not an acceptable answer for any non-trivial change.</div>
+  </div>
+</div>
+
+<div class="callout callout-warn">
+  <span class="callout-tag">One-Shot Repro Test</span>
+  Before writing the fix, ask: can I write a 10-line isolated test that reproduces this exact failure? If yes — write it first. A reproducible failure is a solved problem. If no — you do not yet fully understand the bug.
+</div>
+```
+
+  </div>
+
+  <!-- CH 07 -->
+
+  <div class="chapter" id="hardrules">
+    <div class="ch-header">
+      <div class="ch-num">07</div>
+      <div class="ch-titles">
+        <h2>Hard Rules</h2>
+        <div class="ch-tagline">These go in your CLAUDE.md. Non-negotiable. Every session.</div>
+      </div>
+    </div>
+
+```
+<div class="checklist">
+  <div class="check-item"><div class="check-icon danger">✗</div><div>Never suggest a fix before Phase 4. Not even "you could try..." Not even as a thought.</div></div>
+  <div class="check-item"><div class="check-icon danger">✗</div><div>Never skip Phase 2C. All three hypotheses must be stated, even if H1 is confirmed immediately.</div></div>
+  <div class="check-item"><div class="check-icon danger">✗</div><div>Never proceed past a phase with incomplete information. Stop and ask. Silence is not implied consent.</div></div>
+  <div class="check-item"><div class="check-icon danger">✗</div><div>Never touch files outside the confirmed fix scope. Out-of-scope changes reset the iteration counter to zero.</div></div>
+  <div class="check-item"><div class="check-icon danger">✗</div><div>Never combine diagnosis and fixing in the same response. These are different cognitive modes. Keep them separate.</div></div>
+  <div class="check-item"><div class="check-icon">✓</div><div>Always read a file before hypothesizing about its contents. Inference about code you haven't read is a guess.</div></div>
+  <div class="check-item"><div class="check-icon">✓</div><div>Always state the confirmed root cause with evidence before writing the fix. Evidence = specific file, line, value.</div></div>
+  <div class="check-item"><div class="check-icon">✓</div><div>Always verify the fix after applying it. State the exact check that proves it worked — not "run the app."</div></div>
+</div>
+
+<div class="code">
+  <div class="code-label">Add to CLAUDE.md</div>
+  <pre><span class="c">## Debug Protocol</span>
+```
+
+<span class="kw">Never</span> suggest a fix until you have:
+
+- Confirmed root cause <span class="fn">with evidence</span> from actual code
+- Eliminated the top 2 alternative hypotheses
+- Identified the <span class="flag">minimal change</span> needed
+
+<span class="kw">Phase order is mandatory:</span> Intake → Diagnose → Verify → Fix → Confirm
+<span class="kw">No code</span> in phases 1–3. Violation wastes tokens and is not acceptable.
+
+<span class="kw">In debug sessions:</span> <span class="str">Plan Mode (Shift+Tab)</span> for phases 1–3.
+Switch to normal mode <span class="fn">only</span> for Phase 4.</pre>
+</div>
+
+  </div>
+
+  <!-- CH 08 -->
+
+  <div class="chapter" id="token">
+    <div class="ch-header">
+      <div class="ch-num">08</div>
+      <div class="ch-titles">
+        <h2>Token Efficiency</h2>
+        <div class="ch-tagline">The protocol is also an economics decision.</div>
+      </div>
+    </div>
+
+```
+<div class="card-grid">
+  <div class="card" data-num="A">
+    <h4>Plan Mode</h4>
+    <p>Use Shift+Tab for all of Phases 1–3. Diagnosis is pure reasoning — no code generated means roughly half the output tokens consumed.</p>
+  </div>
+  <div class="card" data-num="B">
+    <h4>Front-Load Context</h4>
+    <p>Every mid-session clarification costs a full round-trip. Front-loading the intake checklist eliminates those round-trips.</p>
+  </div>
+  <div class="card" data-num="C">
+    <h4>Surgical Scope</h4>
+    <p>Declaring out-of-scope files up front stops Claude from reading and summarizing files irrelevant to the fix — a significant hidden token cost.</p>
+  </div>
+  <div class="card" data-num="D">
+    <h4>One Read Per File</h4>
+    <p>If Claude reads a file, it should extract everything useful from it in one pass. Re-reading the same file in later phases wastes tokens on redundant context.</p>
+  </div>
+</div>
+
+<div class="prose">
+  <p>A 15-iteration session at Sonnet pricing costs roughly 10–20x more than a 1–2 iteration session on the same bug. The protocol is not just better engineering — it is the correct economic choice for Sonnet-tier token budgets.</p>
+</div>
+```
+
+  </div>
+
+  <!-- CH 09 -->
+
+  <div class="chapter" id="install">
+    <div class="ch-header">
+      <div class="ch-num">09</div>
+      <div class="ch-titles">
+        <h2>Installation</h2>
+        <div class="ch-tagline">Two files. Five minutes. Permanent change to session quality.</div>
+      </div>
+    </div>
+
+```
+<div class="rule-table">
+  <div class="rule-row">
+    <div class="rule-key">Slash Command</div>
+    <div class="rule-val">Copy <code>debug.md</code> to <code>.claude/commands/debug.md</code> in your project root. Type <code>/debug</code> at the start of any debugging session.</div>
+  </div>
+  <div class="rule-row">
+    <div class="rule-key">Global CLAUDE.md</div>
+    <div class="rule-val">Add the debug protocol block to <code>~/.claude/CLAUDE.md</code>. This enforces the protocol globally across all projects without typing it each session.</div>
+  </div>
+  <div class="rule-row">
+    <div class="rule-key">Project CLAUDE.md</div>
+    <div class="rule-val">Add a project-specific note about common failure patterns in your codebase. Known gotchas prevent hypotheses you've already eliminated from reappearing.</div>
+  </div>
+</div>
+
+<div class="code">
+  <div class="code-label">Shell — Install Command</div>
+  <pre><span class="c"># Create commands directory if it doesn't exist</span>
+```
+
+<span class="fn">mkdir</span> <span class="flag">-p</span> .claude/commands
+
+<span class="c"># Copy the debug command</span>
+<span class="fn">cp</span> debug.md .claude/commands/debug.md
+
+<span class="c"># Verify it’s available in Claude Code</span>
+<span class="c"># Type /debug in your next session to confirm</span></pre>
+</div>
+
+  </div>
+
+  <!-- CH 10 -->
+
+  <div class="chapter" id="patterns">
+    <div class="ch-header">
+      <div class="ch-num">10</div>
+      <div class="ch-titles">
+        <h2>Anti-Patterns</h2>
+        <div class="ch-tagline">These are the exact behaviors that produce 15-iteration sessions.</div>
+      </div>
+    </div>
+
+```
+<div class="rule-table">
+  <div class="rule-row">
+    <div class="rule-key">Symptom Fixing</div>
+    <div class="rule-val">Fixing the error message instead of the cause. The error disappears, a different error appears three iterations later because the root cause is still present.</div>
+  </div>
+  <div class="rule-row">
+    <div class="rule-key">Hypothesis Stacking</div>
+    <div class="rule-val">Patching for H1 and H2 simultaneously "just in case." If both patches interact, debugging the interaction is harder than the original bug.</div>
+  </div>
+  <div class="rule-row">
+    <div class="rule-key">Scope Creep</div>
+    <div class="rule-val">Refactoring adjacent code "while we're here." Every out-of-scope change is an untested change that can introduce new failures mid-session.</div>
+  </div>
+  <div class="rule-row">
+    <div class="rule-key">Context Starvation</div>
+    <div class="rule-val">Starting a debug session with just the error message and no context. Claude fills the gaps with assumptions — and assumptions are iteration loops waiting to happen.</div>
+  </div>
+  <div class="rule-row">
+    <div class="rule-key">Inference Over Reading</div>
+    <div class="rule-val">Forming hypotheses about a file's behavior without reading it. The file is always more specific than the guess. Read first, hypothesize second.</div>
+  </div>
+  <div class="rule-row">
+    <div class="rule-key">Uncertain Fixing</div>
+    <div class="rule-val">"I'm not sure but let's try this." This is the single most expensive phrase in Claude Code. If the cause is not confirmed, return to Phase 2 — do not guess-fix.</div>
+  </div>
+</div>
+```
+
+  </div>
+
+  <!-- FOOTER -->
+
+  <footer>
+    <div class="footer-brand">Diagnosis<span>First</span></div>
+    <div class="footer-meta">
+      Claude Code Field Manual<br>
+      /debug command · Edition 1.0<br>
+      Arogya · 2026
+    </div>
+  </footer>
+
+</div>
+</div>
+</body>
+</html>

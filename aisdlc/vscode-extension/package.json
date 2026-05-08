@@ -1,0 +1,108 @@
+{
+  "name": "aisdlc-language",
+  "publisher": "ai-sdlc-dev",
+  "displayName": "AI-SDLC Integration",
+  "description": "Syntax highlighting and UI interaction for the AI-SDLC Keyword-Driven DSL",
+  "version": "1.1.1",
+  "engines": {
+    "vscode": "^1.75.0"
+  },
+  "main": "./extension.js",
+  "activationEvents": [
+    "onView:aisdlc-workflows"
+  ],
+  "categories": [
+    "Programming Languages",
+    "Other"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "aisdlc",
+        "aliases": [
+          "AI-SDLC",
+          "aisdlc"
+        ],
+        "extensions": [
+          ".aisdlc"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "aisdlc",
+        "scopeName": "source.aisdlc",
+        "path": "./syntaxes/aisdlc.tmLanguage.json"
+      }
+    ],
+    "viewsContainers": {
+      "activitybar": [
+        {
+          "id": "aisdlc-sidebar",
+          "title": "AI-SDLC",
+          "icon": "media/icon.svg"
+        }
+      ]
+    },
+    "views": {
+      "aisdlc-sidebar": [
+        {
+          "id": "aisdlc-workflows",
+          "name": "Workflows"
+        },
+        {
+          "id": "aisdlc-agents",
+          "name": "Active Agents"
+        }
+      ]
+    },
+    "commands": [
+      {
+        "command": "aisdlc.runWorkflow",
+        "title": "Run Workflow",
+        "icon": "$(play)"
+      },
+      {
+        "command": "aisdlc.watchWorkflow",
+        "title": "Watch Workflow",
+        "icon": "$(eye)"
+      },
+      {
+        "command": "aisdlc.openFile",
+        "title": "Open File"
+      },
+      {
+        "command": "aisdlc.refresh",
+        "title": "Refresh",
+        "icon": "$(refresh)"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "aisdlc.refresh",
+          "when": "view == aisdlc-workflows",
+          "group": "navigation"
+        },
+        {
+          "command": "aisdlc.refresh",
+          "when": "view == aisdlc-agents",
+          "group": "navigation"
+        }
+      ],
+      "view/item/context": [
+        {
+          "command": "aisdlc.runWorkflow",
+          "when": "view == aisdlc-workflows && viewItem == workflow",
+          "group": "inline@1"
+        },
+        {
+          "command": "aisdlc.watchWorkflow",
+          "when": "view == aisdlc-workflows && viewItem == workflow",
+          "group": "inline@2"
+        }
+      ]
+    }
+  }
+}

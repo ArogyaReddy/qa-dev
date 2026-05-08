@@ -1,0 +1,27 @@
+# Phase 3 Test: The Auto-Fix Loop
+
+WHEN tests_fail
+SELECT Tester
+
+LOG "Ensuring file we are going to test against doesn't exist yet, forcing a failure..."
+DO rm -f important_code.js
+
+LOG "Running the test suite..."
+DO cat important_code.js
+
+WHILE tests_fail
+  SELECT Builder
+  LOG "The test failed! The Builder is invoked to fix the missing file."
+  # Here is where the AI would normally rewrite the code
+  # Instead of real code gen for this test, we touch the file to fix the state.
+  DO touch important_code.js
+  
+  LOG "Builder has written the fix. Re-running the test..."
+  DO cat important_code.js
+ENDWHILE
+
+SELECT Reviewer
+LOG "Test suite is green. Reviewer confirms complete."
+
+# Cleanup
+DO rm important_code.js

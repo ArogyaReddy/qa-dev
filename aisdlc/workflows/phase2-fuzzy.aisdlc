@@ -1,0 +1,23 @@
+# Testing Phase 2 LLM Bridge and Fuzzy Logic
+
+WHEN test_fuzzy_logic
+SELECT Architect
+
+LOG "Checking if our code is cleanly structured..."
+
+IF (is_code_clean)
+LOG "The AI determined the code is clean! Continuing..."
+ELSE
+LOG "The AI reported dirty code. We should trigger the refactor loop."
+ENDIF
+
+SELECT Reviewer
+LOG "Checking for security risks..."
+
+IF (contains_security_risk)
+LOG "ALERT: The AI found a security risk!"
+ELSE
+LOG "No security risks found. Safe to deploy."
+ENDIF
+
+LOG "LLM Bridge test complete!"

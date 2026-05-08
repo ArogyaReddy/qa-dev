@@ -1,0 +1,22 @@
+LOG "Starting End-to-End Test Generation Workflow..."
+
+SELECT teacher
+LOG "Reviewing target code specifications..."
+
+SELECT builder
+LOG "Generating testing scaffold..."
+
+DO "mkdir -p tests/e2e"
+
+WHILE (missing_e2e_coverage)
+    LOG "Writing missing E2E test..."
+    DO "npm run ai-gen-e2e test"
+    DO "npm run test:e2e"
+    IF (test_syntax_error)
+        SELECT debugger
+        LOG "Fixing test syntax..."
+        DO "npm run ai-fix-test"
+    ENDIF
+ENDWHILE
+
+LOG "E2E Test generation complete! Full coverage achieved."
